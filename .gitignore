@@ -23,3 +23,6 @@ AGENTS.md
 .bob/mcp.json
 .bob/audit/
 .DS_Store
+
+# local SQLite files
+data/

@@ -1,0 +1,65 @@
+# Flink 1.20 cluster configuration (copied into the image as conf/config.yaml).
+# Sized for a Podman VM with ~6 GiB of RAM.
+jobmanager:
+  rpc:
+    address: flink-jobmanager
+    port: 6123
+  bind-host: 0.0.0.0
+  memory:
+    process:
+      size: 1024m
+  execution:
+    failover-strategy: region
+taskmanager:
+  bind-host: 0.0.0.0
+  numberOfTaskSlots: 4
+  memory:
+    process:
+      size: 1536m
+rest:
+  bind-address: 0.0.0.0
+  address: flink-jobmanager
+parallelism:
+  default: 1
+
+# Checkpoints are stored in the SeaweedFS bucket 'flink-state' (s3 settings and credentials arrive via
+# FLINK_PROPERTIES in compose.yaml). They drive Iceberg commits (a snapshot is committed on every successful checkpoint) and make
+# the Kafka sinks exactly-once. 15 s keeps the demo responsive; raise it for production volumes.
+execution:
+  checkpointing:
+    interval: 15s
+    mode: EXACTLY_ONCE
+    min-pause: 5s
+    timeout: 2min
+    tolerable-failed-checkpoints: 3
+state:
+  backend:
+    type: hashmap
+  checkpoints:
+    dir: s3://flink-state/checkpoints
+  savepoints:
+    dir: s3://flink-state/savepoints
+restart-strategy:
+  type: exponential-delay
+  exponential-delay:
+    initial-backoff: 2s
+    max-backoff: 60s
+table:
+  exec:
+    source:
+      idle-timeout: 5s
+    state:
+      ttl: 24h
+
+sql-gateway:
+  endpoint:
+    rest:
+      address: 0.0.0.0
+      bind-address: 0.0.0.0
+      port: 8083
+
+# Required on Java 17 (copied from the stock Flink 1.20.1 image configuration).
+env:
+  java:
+    opts:
+      all: --add-exports=java.base/sun.net.util=ALL-UNNAMED --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-exports=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.text=ALL-UNNAMED --add-opens=java.base/java.time=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.locks=ALL-UNNAMED

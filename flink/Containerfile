@@ -1,0 +1,36 @@
+# Flink image for the Streamhouse retail demo: stock Flink plus the connector jars the SQL jobs need.
+# Valid as both Dockerfile and Containerfile. Build context is the project root:
+#   podman build -f flink/Containerfile -t streamhouse-flink:1.20.1 .
+
+# ---- Stage 1: download and checksum-verify the connector jars (tools stay out of the final image) ----
+FROM docker.io/library/alpine:3.20 AS jars
+ARG MAVEN=https://repo1.maven.org/maven2
+ARG KAFKA_CONNECTOR=3.4.0-1.20
+ARG ICEBERG=1.10.1
+ARG HADOOP_UBER=2.8.3-10.0
+WORKDIR /jars
+RUN set -eu; \
+    fetch() { \
+      url="$1"; file="${1##*/}"; \
+      wget -q -O "$file" "$url"; \
+      wget -q -O "$file.sha1" "$url.sha1"; \
+      echo "$(cut -d' ' -f1 "$file.sha1")  $file" | sha1sum -c -; \
+      rm "$file.sha1"; \
+    }; \
+    fetch "$MAVEN/org/apache/flink/flink-sql-connector-kafka/$KAFKA_CONNECTOR/flink-sql-connector-kafka-$KAFKA_CONNECTOR.jar"; \
+    fetch "$MAVEN/org/apache/iceberg/iceberg-flink-runtime-1.20/$ICEBERG/iceberg-flink-runtime-1.20-$ICEBERG.jar"; \
+    fetch "$MAVEN/org/apache/iceberg/iceberg-aws-bundle/$ICEBERG/iceberg-aws-bundle-$ICEBERG.jar"; \
+    fetch "$MAVEN/org/apache/flink/flink-shaded-hadoop-2-uber/$HADOOP_UBER/flink-shaded-hadoop-2-uber-$HADOOP_UBER.jar"; \
+    chmod 644 /jars/*.jar
+
+# ---- Stage 2: runtime ----
+FROM docker.io/flink:1.20.1-java17
+COPY --from=jars /jars/*.jar /opt/flink/lib/
+# The entrypoint rewrites conf/config.yaml at start, so the file must stay writable by the flink user.
+COPY config/flink-config.yaml /opt/flink/conf/config.yaml
+# The SQL Gateway ships in opt/; make it available next to the other libraries.
+RUN cp /opt/flink/opt/flink-sql-gateway-1.20.1.jar /opt/flink/lib/ \
+    && chown flink:flink /opt/flink/conf/config.yaml
+USER flink
+# Generic liveness check (the JVM is PID 1 after the entrypoint execs); compose adds per-role checks.
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD grep -qa java /proc/1/cmdline || exit 1
