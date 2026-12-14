@@ -150,6 +150,132 @@ per key (`QUALIFY row_number() ... ORDER BY window_end DESC`). The upsert DDL pa
 The cloud profile has never been applied to a real account; static tests (`tests/test_cloud_sql.py`) check
 that its SQL matches the topic contract and the local risk rule.
 
+## Technology stack
+
+Versions are the ones pinned in `compose.yaml`, `flink/Containerfile`, `requirements*.txt` and
+`terraform/confluent-cloud/versions.tf`; Python package versions in the "Installed" column are the ones installed in the
+project's `.venv` when this page was written. "Local" means the Podman stack of the default profile, "cloud"
+means the optional Confluent Cloud profile (never applied to a real account).
+
+### Runtimes and languages
+
+| Technology | Version | Where | Role |
+|---|---|---|---|
+| Python | 3.11+ (3.13 in the `.venv`) | host | Generator, Lightning service, dashboard, analytics, tests |
+| Java (OpenJDK) | 17 | Flink image (`flink:1.20.1-java17`) | Runs Flink; the `env.java.opts` in `config/flink-config.yaml` carry the Java 17 module flags |
+| Flink SQL | 1.20 dialect (local), Confluent dialect (cloud) | `flink/sql/`, `flink/sql/cloud/` | All stream-processing logic (no Java or Python job code) |
+| SQL (SQLite, PostgreSQL dialects) | n/a | `db/` | Reference-data schemas and the Lightning store |
+| Bash | n/a | `scripts/` | Lifecycle scripts, smoke test, audits |
+| HCL (Terraform) | `>= 1.0` | `terraform/confluent-cloud/` | Cloud provisioning |
+| Mermaid, HTML, CSS | n/a | `Docs/`, `README.md` | Diagrams and the static illustrated guides (no scripts, no external assets) |
+
+### Messaging, data platforms and storage
+
+| Technology | Version | Where | Role |
+|---|---|---|---|
+| Apache Kafka | 3.9.0 (`apache/kafka`), KRaft, one node | local | Event backbone. `AUTO_CREATE_TOPICS=false`, 24 h retention, external listener `127.0.0.1:19092` |
+| Confluent Cloud Kafka and Schema Registry | managed | cloud | Same topics with Avro schemas, SASL_SSL |
+| Apache Iceberg | 1.10.1 | local and cloud | ACID table format for the lakehouse (REST catalog, v2 tables) |
+| Iceberg REST catalog | `apache/iceberg-rest-fixture` 1.10.1, `S3FileIO` | local, `:8181` | Catalog for the warehouse `s3://warehouse/` |
+| SeaweedFS | 4.03 (`chrislusf/seaweedfs`), S3 gateway | local, `:8333` | Object store. Buckets `warehouse` and `flink-state` are created by the one-shot `seaweedfs-init` |
+| SQLite | bundled with Python | host, `data/streamhouse.db` | Default database for reference data and the Lightning store |
+| PostgreSQL | 16 (`postgres:16-alpine`) | local, compose profile `postgres`, `:5432` | Production-grade alternative to SQLite |
+| Apache Parquet | `write.format.default=parquet`, Iceberg format-version 2 | S3 | Data files of the Iceberg tables, written by the Flink jobs and read through PyIceberg and PyArrow |
+| Confluent Lightning Tables, Tableflow | managed | cloud | Managed versions of the two services below |
+| Lightning Tables emulation | `streamhouse_retail/lightning/` | host, `:8090` | Kafka consumer into SQLite or PostgreSQL, queried through a read-only API. **Emulation, not the Confluent service** |
+| Tableflow emulation | `streamhouse_retail/tableflow.py` | Flink jobs | One Flink job per topic, Kafka to Iceberg. **Emulation, not the Confluent service** |
+
+### Stream processing
+
+| Technology | Version | Where | Role |
+|---|---|---|---|
+| Apache Flink | 1.20.1 | local, custom image `localhost/streamhouse-flink:1.20.1` | JobManager `:8081`, TaskManager (8 slots, 1536 MB), SQL Gateway `:8083` |
+| Flink SQL Gateway | 1.20.1 (jar copied from `opt/` to `lib/`) | local | REST entry point used by `flinkjobs.py` and `tableflow.py` to submit SQL |
+| `flink-sql-connector-kafka` | 3.4.0-1.20 | image | Kafka source and sink |
+| `iceberg-flink-runtime-1.20` | 1.10.1 | image | Iceberg sink and catalog |
+| `iceberg-aws-bundle` | 1.10.1 | image | S3 access for Iceberg |
+| `flink-shaded-hadoop-2-uber` | 2.8.3-10.0 | image | Hadoop classes needed by the Iceberg connector |
+| `flink-s3-fs-hadoop` | 1.20.1 (built-in plugin) | image | S3 checkpoints and savepoints in `flink-state` |
+| Confluent Cloud Flink | managed | cloud | Runs `flink/sql/cloud/` (including `CREATE OR ALTER MATERIALIZED TABLE`) |
+
+Flink settings (`config/flink-config.yaml`): event time with a 5 s watermark delay, exactly-once checkpoints every
+15 s, `hashmap` state backend, exponential-delay restart strategy, state TTL 24 h. The four jobs use an
+event-time temporal join, an aggregation, first-row deduplication and a one-hour tumbling window.
+
+### Python libraries
+
+| Library | Constraint in `requirements*.txt` | Installed | Used for |
+|---|---|---|---|
+| `confluent-kafka` | `>=2.6,<3` | 2.16.2 | Producer (`datagen.py`), consumer (`lightning/consumer.py`, `explorer.py`), `AdminClient` (`create_topics.py`, dashboard health) |
+| `fastapi` | `>=0.115,<1` | 0.168.0 | Lightning API (`GET /health`, `GET /tables`, `POST /query`) |
+| `uvicorn` | `>=0.32,<1` | 0.56.0 | ASGI server of the Lightning API |
+| `pydantic` | `>=2.9,<3` | 2.14.4 | Request and response models |
+| `streamlit` | `>=1.40,<2` | 1.68.0 | Six-page dashboard on `:8501` |
+| `pandas` | `>=2.2,<4` | 3.1.2 | Tables and charts in the dashboard |
+| `pyiceberg[pyarrow]` | `>=0.9,<1` | 0.12.0 | Iceberg catalog access, time travel, schema evolution (`analytics.py`, `tableflow.py`) |
+| `duckdb` | `>=1.1,<2` | 1.5.6 | Analytical SQL over the Iceberg data (`analytics.py`) |
+| `psycopg[binary]` | `>=3.2,<4` | 3.3.10 | PostgreSQL driver (`db.py`), loaded only when PostgreSQL is selected |
+| `requests` | `>=2.32,<3` | 2.34.2 | Clients for the Lightning API, the Flink REST API and the SQL Gateway |
+| `python-dotenv` | `>=1.0,<2` | 1.2.4 | Loads `.env` (`config.py`) |
+| `pyyaml` | `>=6.0,<7` | 6.0.4 | Reads `config/lightning.yaml` and `config/tableflow.yaml` |
+| `confluent-kafka[avro,schemaregistry]`, `fastavro` | `>=2.6,<3`, `>=1.9,<2` | cloud profile only (`requirements-cloud.txt`) | Avro serialisation with Schema Registry (`avro_publisher.py`) |
+| `pytest`, `httpx` | `>=8.3`, `>=0.27,<1` | 9.2.0, 0.29.0 | Tests (`requirements-dev.txt`); `httpx` powers the FastAPI test client |
+
+### Build, deployment and infrastructure
+
+| Technology | Version | Role |
+|---|---|---|
+| Podman and Podman Compose | Podman 6.x, VM with 7 CPUs and 6 GiB | Runs the local stack. `compose.yaml` also works with Docker Compose |
+| Containerfile (`flink/Containerfile`) | multi-stage, valid as a Dockerfile | Stage 1 (`alpine:3.20`) downloads the connector jars and verifies their SHA-1 from Maven Central; stage 2 is `flink:1.20.1-java17` without any build tool |
+| `uv` | 0.x | Creates `.venv` and installs `requirements*.txt` |
+| Terraform | `>= 1.0` | Cloud profile. Providers `confluentinc/confluent ~> 2.73` and `hashicorp/random ~> 3.1` |
+| Confluent resources (Terraform) | n/a | Environment, Kafka cluster, Flink compute pool, Flink statements, service accounts, role bindings, API keys, Tableflow topic |
+| Bash scripts | n/a | `start.sh` (detached launch, prints the URLs), `stop.sh`, `cleanup.sh`, `cleanup-images.sh`, `smoke_test.sh`, `cloud_env.sh`, `github-push.sh` |
+| Git | n/a | `.gitignore` keeps secrets, data and generated folders out of the repository |
+
+Container hardening: every service drops all Linux capabilities and sets `no-new-privileges`; ports are published
+on `127.0.0.1` only. Data lives in the containers' writable layers, so `compose stop` keeps it and
+`compose down` resets the demo.
+
+### Testing and quality
+
+| Tool | Scope |
+|---|---|
+| `pytest` | 241 unit tests in `tests/`; no containers needed. They include static checks of the cloud SQL against the topic contract |
+| `scripts/smoke_test.sh` | Opt-in integration test of a running stack (7 checks: Kafka topics, Flink jobs, Lightning rows, Iceberg snapshots, dashboard) |
+| `.bob/skills/test-gate`, `project-audit`, `secure-config` | Project gates: run the tests, audit the project rules, scan for hard-coded secrets |
+
+### Monitoring and observability
+
+There is no Prometheus, Grafana or tracing stack; the demo relies on these built-in signals:
+
+| Signal | Where |
+|---|---|
+| Container health checks | Every service in `compose.yaml` |
+| Flink web UI (jobs, checkpoints, back pressure) | `http://localhost:8081` |
+| Dashboard "Component health" page | Streamlit, built on `dashboard/data.py` |
+| Lightning API health | `GET /health` on `:8090` |
+| Application logs | `logging_utils.py` (one format, levels from `LOG_LEVEL`); host processes write to `.run/*.log`, containers to the Podman log |
+| Smoke test | `scripts/smoke_test.sh` |
+
+### Other architectural components
+
+| Component | Role |
+|---|---|
+| Topic contract (`topics.py`) | Single source for the Flink DDL, Lightning tables, Iceberg tables and cloud Avro schemas |
+| Query guard (`lightning/guard.py`) | Accepts a single `SELECT` over enabled tables, rejects aggregates, DDL and multiple statements |
+| Error model (`errors.py`) | `StreamhouseError` hierarchy |
+| Configuration (`config.py`) | Reads and validates `.env`; `.env.example` lists every variable |
+| Data generator (`datagen.py`) and seed (`seed.py`) | Deterministic reference data and a stream of order, stock and shipment events |
+| Illustrated guides | Three static HTML documents, see [See also](#see-also) |
+
+## See also
+
+* [`streamhouse-overview.html`](streamhouse-overview.html): business overview for non-technical readers.
+* [`streamhouse-user-walkthrough.html`](streamhouse-user-walkthrough.html): user guide with three user stories and a ten-step walkthrough.
+* [`streamhouse-demo.html`](streamhouse-demo.html): technical overview with the live screens.
+* [`Quickstart.md`](Quickstart.md): setup, run and troubleshooting.
+
 ## Configuration and security
 
 * All settings come from `.env` (see `.env.example`); nothing is hard-coded. `config.py` validates them.

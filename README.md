@@ -150,7 +150,7 @@ streamhouse_retail/     Python package: datagen, flinkjobs, lightning/, tableflo
 terraform/confluent-cloud/   optional cloud profile
 scripts/                start.sh, stop.sh, cleanup.sh, cleanup-images.sh, smoke_test.sh, cloud_env.sh
 tests/                  pytest suite (no containers needed)
-Docs/                   Quickstart and Architecture
+Docs/                   Quickstart, Architecture and the illustrated HTML guides
 ```
 
 ## Testing
