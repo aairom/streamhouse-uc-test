@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streamhouse Demo – Northwind Outfitters</title>
+<style>
+  :root{
+    --bg:#0b1020; --card:#131a33; --card2:#1a2344; --line:#2a355f; --text:#e8ecff; --muted:#9aa6d4;
+    --kafka:#f5a524; --sr:#22c55e; --flink:#e6526f; --cloud:#38bdf8; --ice:#67e8f9; --light:#a78bfa;
+    --ok:#22c55e; --warn:#f5a524; --bad:#ef4444;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,"Segoe UI",system-ui,Roboto,sans-serif;line-height:1.6;color:var(--text);
+       background:radial-gradient(1200px 600px at 10% -10%,#25308a55,transparent),radial-gradient(900px 500px at 100% 0%,#7c3aed44,transparent),var(--bg)}
+  a{color:var(--cloud)}
+  code{background:#0d1430;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.88em;color:#cfe3ff}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header.hero{padding:64px 0 40px;text-align:center}
+  .badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;
+         background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
+  h1{font-size:clamp(2.2rem,6vw,3.8rem);margin:.4em 0 .2em;letter-spacing:-.02em;
+     background:linear-gradient(90deg,#fff,#a5b4fc 40%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{max-width:760px;margin:0 auto;color:var(--muted);font-size:1.1rem}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+  .pill{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#ffffff08;font-size:.85rem}
+  nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(10px);background:#0b1020cc;border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 20px}
+  nav a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px;font-size:.9rem}
+  nav a:hover{background:#ffffff12;color:#fff}
+  section{padding:48px 0 8px}
+  h2{font-size:1.7rem;margin:0 0 6px}
+  h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;margin-right:10px;font-size:1rem;
+        background:linear-gradient(135deg,#4f46e5,#06b6d4)}
+  .lead{color:var(--muted);margin:0 0 22px;max-width:820px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:20px}
+  .card h3{margin:0 0 6px;font-size:1.1rem}
+  .card p{margin:.3em 0;color:var(--muted);font-size:.95rem}
+  .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:10px}
+  .ico svg{width:26px;height:26px}
+  .tag{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:999px;margin:2px 4px 2px 0;border:1px solid currentColor}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)} .t-bad{color:var(--bad)} .t-info{color:var(--cloud)}
+  .kpi{text-align:center}
+  .kpi b{display:block;font-size:2.4rem;line-height:1.1;background:linear-gradient(90deg,#fff,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .kpi span{color:var(--muted);font-size:.9rem}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+  .scroll{overflow-x:auto}
+  .bar{height:12px;border-radius:999px;background:#ffffff12;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#22d3ee)}
+  .row{display:grid;grid-template-columns:190px 1fr 40px;align-items:center;gap:10px;margin:8px 0;font-size:.88rem}
+  .row small{color:var(--muted);text-align:right}
+  pre.ascii{margin:0;overflow-x:auto;background:#080d1f;border:1px solid var(--line);border-radius:12px;padding:16px;
+            font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfe3ff}
+  .callout{border-left:4px solid var(--warn);background:#f5a52414;border-radius:10px;padding:14px 18px;margin:16px 0}
+  .callout.info{border-color:var(--cloud);background:#38bdf814}
+  .callout.good{border-color:var(--ok);background:#22c55e14}
+  .callout strong{color:#fff}
+  .diagram{background:#080d1f;border:1px solid var(--line);border-radius:16px;padding:12px;overflow-x:auto}
+  .diagram svg{display:block;min-width:900px;width:100%;height:auto}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.85rem;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  ul.clean{margin:.4em 0;padding-left:1.1em;color:var(--muted);font-size:.93rem}
+  ul.clean li{margin:.25em 0}
+  .steps{counter-reset:s;display:grid;gap:10px}
+  .steps div{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:#ffffff08;border:1px solid var(--line);border-radius:12px;font-size:.93rem}
+  .steps div:before{content:counter(s);position:absolute;left:12px;top:11px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+                    background:linear-gradient(135deg,#4f46e5,#06b6d4);font-weight:700;font-size:.85rem}
+  footer{margin:56px 0 28px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center}
+  @media (max-width:640px){.row{grid-template-columns:120px 1fr 34px} section{padding-top:36px}}
+  @media print{nav{display:none} body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">Streamhouse demo · Northwind Outfitters</span>
+    <h1>Streamhouse Demo</h1>
+    <p class="sub">An end-to-end retail order-fulfilment pipeline: <b>Kafka</b> carries the events,
+      <b>Flink</b> computes four data products, <b>Lightning Tables</b> answer in milliseconds and
+      <b>Tableflow</b> feeds <b>Apache Iceberg</b> for history. Local by default, Confluent Cloud as an option.</p>
+    <div class="pills">
+      <span class="pill">Python only</span><span class="pill">SQLite / PostgreSQL</span>
+      <span class="pill">Podman Compose</span><span class="pill">Apache-2.0</span><span class="pill">Status as of Dec 14, 2026</span>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#state">State</a><a href="#architecture">Architecture</a><a href="#components">Components</a><a href="#profiles">Profiles</a>
+  <a href="#session">This session</a><a href="#results">Results</a><a href="#limits">Limits</a><a href="#start">Get started</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="state">
+  <h2><span class="n">★</span>State at a glance</h2>
+  <p class="lead">The local profile is complete and verified on a real running stack. The cloud profile is written and statically tested, but has never been applied.</p>
+  <div class="grid g4">
+    <div class="card kpi"><b>241</b><span>unit tests passing</span></div>
+    <div class="card kpi"><b>7 / 7</b><span>smoke-test checks passing</span></div>
+    <div class="card kpi"><b>5 / 5</b><span>compliance audits passing</span></div>
+    <div class="card kpi"><b>8</b><span>Flink jobs running (4 data products + 4 Tableflow)</span></div>
+  </div>
+  <div class="grid g4" style="margin-top:16px">
+    <div class="card kpi"><b>7</b><span>Kafka topics (3 raw + 4 data products)</span></div>
+    <div class="card kpi"><b>23</b><span>Python modules (~3,700 lines)</span></div>
+    <div class="card kpi"><b>24</b><span>test files (~2,400 lines)</span></div>
+    <div class="card kpi"><b>6</b><span>dashboard pages</span></div>
+  </div>
+</section>
+
+<section id="architecture">
+  <h2><span class="n">1</span>Architecture overview</h2>
+  <p class="lead">One stream of events in Kafka, shaped once by Flink into data products, then consumed two ways:
+    <b>Lightning Tables</b> for "what is true right now" and <b>Iceberg</b> (through Tableflow) for "what happened over time".</p>
+
+  <div class="diagram">
+  <svg viewBox="0 0 1100 440" role="img" aria-label="Streamhouse architecture: generator, Kafka, Flink, Lightning Tables, Tableflow, Iceberg, dashboard">
+    <defs>
+      <marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#8ea0ff"/></marker>
+      <linearGradient id="gK" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5a524"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+      <linearGradient id="gF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0607c"/><stop offset="1" stop-color="#9f1239"/></linearGradient>
+      <linearGradient id="gL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+      <linearGradient id="gI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+      <linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#166534"/></linearGradient>
+    </defs>
+    <g font-family="-apple-system,Segoe UI,sans-serif" font-size="14" fill="#fff" text-anchor="middle">
+      <rect x="20" y="170" width="150" height="90" rx="14" fill="url(#gG)"/>
+      <text x="95" y="200" font-weight="700">Generator</text><text x="95" y="221" font-size="12" opacity=".9">datagen.py</text><text x="95" y="239" font-size="11" opacity=".9">orders · stock · shipments</text>
+      <rect x="20" y="300" width="150" height="70" rx="14" fill="#1f2a55" stroke="#3a4a8a"/>
+      <text x="95" y="330" font-weight="700">SQLite / PostgreSQL</text><text x="95" y="350" font-size="12" opacity=".85">reference data</text>
+
+      <rect x="230" y="120" width="170" height="190" rx="14" fill="url(#gK)"/>
+      <text x="315" y="150" font-weight="700">Kafka · raw topics</text>
+      <text x="315" y="190" font-size="13">orders</text><text x="315" y="214" font-size="13">inventory_levels</text><text x="315" y="238" font-size="13">shipment_events</text>
+      <text x="315" y="280" font-size="11" opacity=".9">KRaft · localhost:19092</text>
+
+      <rect x="460" y="120" width="170" height="190" rx="14" fill="url(#gF)"/>
+      <text x="545" y="150" font-weight="700">Apache Flink</text>
+      <text x="545" y="190" font-size="13">temporal join</text><text x="545" y="212" font-size="13">aggregation · 1 h window</text><text x="545" y="234" font-size="13">first-row dedup</text>
+      <text x="545" y="280" font-size="11" opacity=".9">4 SQL jobs · event time</text>
+
+      <rect x="690" y="60" width="170" height="130" rx="14" fill="url(#gK)"/>
+      <text x="775" y="88" font-weight="700">Kafka · data products</text>
+      <text x="775" y="114" font-size="13">order_state</text><text x="775" y="134" font-size="13">sku_stock_health</text>
+      <text x="775" y="154" font-size="13">sla_breach_alerts</text><text x="775" y="174" font-size="13">fulfilment_kpis</text>
+
+      <rect x="920" y="30" width="160" height="110" rx="14" fill="url(#gL)"/>
+      <text x="1000" y="60" font-weight="700">Lightning Tables</text><text x="1000" y="84" font-size="12">newest row per key</text>
+      <text x="1000" y="104" font-size="12">read-only SQL API</text><text x="1000" y="124" font-size="11" opacity=".9">:8090</text>
+
+      <rect x="920" y="165" width="160" height="70" rx="14" fill="#1f2a55" stroke="#8ea0ff"/>
+      <text x="1000" y="195" font-weight="700">Dashboard</text><text x="1000" y="215" font-size="12" opacity=".85">Streamlit · :8501</text>
+
+      <rect x="690" y="260" width="170" height="80" rx="14" fill="url(#gL)"/>
+      <text x="775" y="290" font-weight="700">Tableflow</text><text x="775" y="312" font-size="12">one Flink job per topic</text><text x="775" y="328" font-size="11" opacity=".9">1 snapshot / checkpoint</text>
+
+      <rect x="920" y="270" width="160" height="110" rx="14" fill="url(#gI)"/>
+      <text x="1000" y="300" font-weight="700">Apache Iceberg</text><text x="1000" y="324" font-size="12">REST catalog + S3</text>
+      <text x="1000" y="344" font-size="12">analytics.py</text><text x="1000" y="364" font-size="11" opacity=".9">report · time travel</text>
+    </g>
+    <g stroke="#8ea0ff" stroke-width="2.2" fill="none" marker-end="url(#ar)">
+      <path d="M170 215 H228"/><path d="M95 300 V262" stroke-dasharray="5 4"/>
+      <path d="M400 215 H458"/><path d="M630 190 L688 150"/>
+      <path d="M860 110 H918"/><path d="M1000 140 V163"/>
+      <path d="M400 270 C 600 400, 640 330, 688 310" stroke-dasharray="5 4"/>
+      <path d="M860 150 C 880 200, 880 250, 860 262" stroke-dasharray="5 4"/>
+      <path d="M860 300 H918"/><path d="M1000 270 V237" stroke-dasharray="5 4"/>
+    </g>
+  </svg>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--kafka)"></i>Kafka</span><span><i style="background:var(--flink)"></i>Flink</span>
+    <span><i style="background:var(--light)"></i>Lightning / Tableflow</span><span><i style="background:var(--ice)"></i>Iceberg</span>
+    <span><i style="background:var(--ok)"></i>Data source</span><span>Solid line: main flow · dashed: secondary flow</span>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <h3>Flow in ASCII</h3>
+<pre class="ascii">datagen ──JSON──▶ Kafka (orders, inventory_levels, shipment_events)
+                      │
+                      ├──▶ Flink ──▶ order_state ──────┐
+                      │         ├──▶ sku_stock_health  ├──▶ Lightning Tables ──▶ API :8090 ──▶ Dashboard
+                      │         ├──▶ sla_breach_alerts ┘
+                      │         └──▶ fulfilment_kpis
+                      │
+                      └──▶ Tableflow (1 job/topic) ──▶ Iceberg ──▶ analytics.py</pre>
+    </div>
+    <div class="card">
+      <h3>The 7 topics and where they go</h3>
+      <div class="scroll"><table>
+        <tr><th>Topic</th><th>Kind</th><th>Semantics</th><th>Lightning</th><th>Iceberg</th></tr>
+        <tr><td><code>orders</code></td><td>raw</td><td>append</td><td>–</td><td>✔</td></tr>
+        <tr><td><code>inventory_levels</code></td><td>raw</td><td>upsert</td><td>✔</td><td>–</td></tr>
+        <tr><td><code>shipment_events</code></td><td>raw</td><td>upsert</td><td>–</td><td>✔</td></tr>
+        <tr><td><code>order_state</code></td><td>product</td><td>upsert</td><td>✔</td><td>–</td></tr>
+        <tr><td><code>sku_stock_health</code></td><td>product</td><td>upsert</td><td>✔</td><td>–</td></tr>
+        <tr><td><code>sla_breach_alerts</code></td><td>product</td><td>append</td><td>✔</td><td>✔</td></tr>
+        <tr><td><code>fulfilment_kpis</code></td><td>product</td><td>upsert</td><td>–</td><td>✔</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>SLA risk rule (defined once in <code>10-views.sql</code>, used by <code>order_state</code> and <code>sla_breach_alerts</code>)</h3>
+    <div class="grid g3" style="margin-top:8px">
+      <div><span class="tag t-bad">BREACHED</span><p>Delivered after the promise, or an event dated after the promise while still undelivered.</p></div>
+      <div><span class="tag t-warn">HIGH</span><p>Backordered (no stock), or the carrier's estimate is within 6 hours of the promise.</p></div>
+      <div><span class="tag t-ok">OK</span><p>Everything else. Reasons reported: <code>CARRIER_DELAY</code>, <code>STOCK_SHORTAGE</code>, <code>PROMISE_PASSED</code>, <code>LATE_DELIVERY</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="components">
+  <h2><span class="n">2</span>Key components</h2>
+  <p class="lead">Four building blocks, each with its role in the local and cloud profiles.</p>
+  <div class="grid g4">
+    <div class="card" style="border-top:4px solid var(--kafka)">
+      <div class="ico" style="background:#f5a52422"><svg viewBox="0 0 24 24" fill="none" stroke="#f5a524" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-3.7M8.3 13l7.4 3.7"/></svg></div>
+      <h3>Apache Kafka</h3>
+      <span class="tag t-ok">verified locally</span>
+      <ul class="clean"><li>KRaft broker 3.9 in Podman</li><li>7 topics, 3 partitions each</li><li>Host: <code>localhost:19092</code>, internal: <code>kafka:9092</code></li><li>Cloud: SASL_SSL, Standard cluster</li></ul>
+    </div>
+    <div class="card" style="border-top:4px solid var(--sr)">
+      <div class="ico" style="background:#22c55e22"><svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v4H4zM4 11h16v4H4zM4 17h10v2H4z"/><path d="M18 17l2 2 3-4"/></svg></div>
+      <h3>Schema Registry</h3>
+      <span class="tag t-warn">cloud only · untested</span>
+      <ul class="clean"><li>Not used by the local profile (JSON)</li><li>Cloud: Avro via <code>avro_publisher.py</code></li><li>Uses the registered schema (<code>use.latest.version</code>)</li><li>Fallback: schema derived from <code>topics.py</code></li></ul>
+    </div>
+    <div class="card" style="border-top:4px solid var(--flink)">
+      <div class="ico" style="background:#e6526f22"><svg viewBox="0 0 24 24" fill="none" stroke="#e6526f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c4 0 4 10 9 10s5-10 9-10"/><path d="M3 17c4 0 4-10 9-10"/></svg></div>
+      <h3>Apache Flink</h3>
+      <span class="tag t-ok">verified locally</span>
+      <ul class="clean"><li>Flink 1.20, SQL Gateway on :8083</li><li>8 slots, S3 checkpoints every 15 s</li><li>4 data-product jobs + 4 Tableflow jobs</li><li>Cloud: <code>CREATE OR ALTER MATERIALIZED TABLE</code></li></ul>
+    </div>
+    <div class="card" style="border-top:4px solid var(--cloud)">
+      <div class="ico" style="background:#38bdf822"><svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6-1A4.5 4.5 0 0117 18z"/></svg></div>
+      <h3>Confluent Cloud</h3>
+      <span class="tag t-bad">never applied</span>
+      <ul class="clean"><li>Terraform root <code>terraform/confluent-cloud/</code></li><li>Managed Lightning Tables (RTCE) and Tableflow</li><li>Billed by the hour: <code>terraform destroy</code> when done</li><li>Written without a Confluent account</li></ul>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card" style="border-top:4px solid var(--light)">
+      <h3>Lightning Tables <span class="tag t-info">the focus of the demo</span></h3>
+      <p>A Kafka topic you can query with SQL at point-lookup speed. A consumer keeps one table per topic; the API accepts a single <code>SELECT</code> only, with no aggregates or <code>GROUP BY</code>, at most 200 rows and a 5 s timeout.</p>
+      <p>Tools: API, client, CLI and an explorer that shows the Kafka messages of one key next to its table row.</p>
+    </div>
+    <div class="card" style="border-top:4px solid var(--light)">
+      <h3>Tableflow</h3>
+      <p>One Flink job per topic writes an Iceberg table, and a snapshot is committed on every successful checkpoint. All four tables use <code>append</code> mode because PyIceberg cannot read equality deletes; readers keep the newest row per key.</p>
+    </div>
+    <div class="card" style="border-top:4px solid var(--ice)">
+      <h3>Apache Iceberg</h3>
+      <p>REST catalog plus S3 storage (SeaweedFS). <code>analytics.py</code> provides a business report, time travel (first versus latest snapshot) and schema evolution on a scratch table.</p>
+    </div>
+  </div>
+</section>
+
+<section id="profiles">
+  <h2><span class="n">3</span>Available profiles</h2>
+  <p class="lead">Switch with <code>STREAMHOUSE_PROFILE=local|cloud</code> in <code>.env</code>.</p>
+  <div class="grid g2">
+    <div class="card" style="border:1px solid #22c55e66">
+      <h3>Profile <code>local</code> <span class="tag t-ok">default · verified</span></h3>
+      <p>Everything runs in Podman, with no account and no cost.</p>
+      <ul class="clean">
+        <li>Kafka KRaft, Flink 1.20, Iceberg REST catalog and SeaweedFS are the real open-source products</li>
+        <li>Lightning Tables and Tableflow are <b>emulations</b> (a consumer plus SQLite/PostgreSQL; one Flink job per topic)</li>
+        <li>Value format: JSON</li>
+        <li>Start with <code>scripts/start.sh</code></li>
+      </ul>
+    </div>
+    <div class="card" style="border:1px solid #38bdf866">
+      <h3>Profile <code>cloud</code> <span class="tag t-warn">optional · untested</span></h3>
+      <p>Targets the managed services of Confluent Cloud (AWS).</p>
+      <ul class="clean">
+        <li>Terraform: environment, cluster, Schema Registry, Flink pool, service accounts, API keys</li>
+        <li>Lightning Tables and Tableflow are managed services</li>
+        <li>Value format: Avro + Schema Registry</li>
+        <li>Deploy with <code>terraform apply</code>, then <code>scripts/cloud_env.sh</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card scroll" style="margin-top:16px">
+    <table>
+      <tr><th>Criterion</th><th>Local</th><th>Cloud</th></tr>
+      <tr><td>Kafka</td><td>KRaft broker in Podman</td><td>Confluent Cloud, SASL_SSL</td></tr>
+      <tr><td>Flink SQL</td><td><code>flink/sql/*.sql</code> (Flink 1.20)</td><td><code>flink/sql/cloud/*.sql</code> (Confluent dialect)</td></tr>
+      <tr><td>Value format</td><td>JSON</td><td>Avro + Schema Registry</td></tr>
+      <tr><td>Lightning Tables</td><td>Emulation (<code>streamhouse_retail/lightning</code>)</td><td>Managed service (<code>/rtce/v1/rtce-topics</code>)</td></tr>
+      <tr><td>Tableflow / Iceberg</td><td>Emulation, REST catalog + SeaweedFS</td><td>Managed Tableflow, managed storage</td></tr>
+      <tr><td><code>sla_breach_alerts</code> first-row rule</td><td>Processing time</td><td>Event time (no processing time on Confluent Cloud)</td></tr>
+      <tr><td>Provisioning</td><td><code>compose.yaml</code></td><td><code>terraform/confluent-cloud/</code></td></tr>
+      <tr><td>Cost</td><td>Free</td><td>Billed by the hour</td></tr>
+      <tr><td>Level of evidence</td><td><span class="tag t-ok">run on a real stack</span></td><td><span class="tag t-warn">static tests only</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="session">
+  <h2><span class="n">4</span>Implemented this session</h2>
+  <p class="lead">Five pieces of work turned the verified local demo into a complete deliverable: a cloud profile, reliable process management, a smoke test, audits and rewritten documentation.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Confluent Cloud profile (Terraform)</h3>
+      <p>Modelled on the upstream <code>terraform/core</code> and <code>terraform/tableflow</code> modules.</p>
+      <ul class="clean">
+        <li><code>terraform/confluent-cloud/</code>: <code>versions.tf</code>, <code>variables.tf</code>, <code>main.tf</code>, <code>flink_statements.tf</code>, <code>tableflow.tf</code>, <code>outputs.tf</code>, <code>terraform.tfvars.example</code>, README</li>
+        <li><code>flink/sql/cloud/</code>: 7 SQL files, using <code>CREATE OR ALTER MATERIALIZED TABLE</code> and <code>avro-registry</code></li>
+        <li><code>sla_breach_alerts</code> uses event time, because Confluent Cloud has no processing time</li>
+        <li>Tableflow with <code>managed_storage {}</code> on 5 topics</li>
+        <li><code>streamhouse_retail/avro_publisher.py</code>; the generator uses it when the profile is cloud</li>
+        <li><code>scripts/cloud_env.sh</code> and <code>schema_registry_auth</code> in <code>config.py</code></li>
+        <li>Static tests: <code>test_cloud_sql</code> (22) and <code>test_avro_publisher</code> (8)</li>
+      </ul>
+      <span class="tag t-warn">never applied</span><span class="tag t-ok">statically tested</span>
+    </div>
+    <div class="card">
+      <h3>Process management</h3>
+      <div class="steps">
+        <div><b>start.sh</b> is idempotent. It starts the Podman machine detached, brings up Compose, then launches the host processes.</div>
+        <div><b>setsid fix.</b> Host processes used to die when the launching command exited. <code>launch()</code> now runs each through <code>python -c 'os.setsid(); os.execvp(...)'</code>, so each has its own session.</div>
+        <div><b>Backfill</b> runs only when Kafka is empty.</div>
+        <div><b>stop.sh</b> stops the host processes gracefully. <code>--all</code> also cancels the Flink jobs and stops the containers.</div>
+      </div>
+      <p style="margin-top:10px">Both scripts were verified live: after the fix the Lightning API, dashboard and generator survived, and <code>stop.sh</code> stopped them cleanly.</p>
+    </div>
+    <div class="card">
+      <h3>Smoke test</h3>
+      <p><code>scripts/smoke_test.sh</code> checks a running stack end to end. See the results section for the seven checks.</p>
+      <h3 style="margin-top:14px">Audits</h3>
+      <p>Tests, secret scan, <code>.gitignore</code> policy, Containerfile lint and the project audit all pass.</p>
+    </div>
+    <div class="card">
+      <h3>Documentation and test gate</h3>
+      <ul class="clean">
+        <li><code>README.md</code>, <code>Docs/Quickstart.md</code> and <code>Docs/Architecture.md</code> rewritten, with Mermaid diagrams, the emulation caveat and the License section</li>
+        <li>Corrected a wrong claim: Compose data lives in the container writable layers. <code>compose stop</code> keeps it, <code>compose down</code> resets the demo</li>
+        <li>Test files renamed to <code>test_&lt;module&gt;.py</code> so every module is matched by the test gate</li>
+        <li>Removed <code>Docs/tasks.md</code> and the empty <code>tests/lightning/</code></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <h2><span class="n">5</span>Results</h2>
+  <p class="lead">All figures come from the last runs against the live stack.</p>
+
+  <div class="card">
+    <h3>Unit tests per file (241 in total)</h3>
+    <div class="row"><span>test_guard</span><div class="bar"><i style="width:100%"></i></div><small>39</small></div>
+    <div class="row"><span>test_cloud_sql</span><div class="bar"><i style="width:56%"></i></div><small>22</small></div>
+    <div class="row"><span>test_tableflow</span><div class="bar"><i style="width:51%"></i></div><small>20</small></div>
+    <div class="row"><span>test_datagen</span><div class="bar"><i style="width:44%"></i></div><small>17</small></div>
+    <div class="row"><span>test_topics</span><div class="bar"><i style="width:36%"></i></div><small>14</small></div>
+    <div class="row"><span>test_explorer, test_analytics</span><div class="bar"><i style="width:33%"></i></div><small>13 each</small></div>
+    <div class="row"><span>test_data</span><div class="bar"><i style="width:31%"></i></div><small>12</small></div>
+    <div class="row"><span>test_flink_gateway</span><div class="bar"><i style="width:26%"></i></div><small>10</small></div>
+    <div class="row"><span>test_store, test_api</span><div class="bar"><i style="width:23%"></i></div><small>9 each</small></div>
+    <div class="row"><span>flinkjobs, create_topics, avro_publisher</span><div class="bar"><i style="width:21%"></i></div><small>8 each</small></div>
+    <div class="row"><span>test_flink_sql, test_app</span><div class="bar"><i style="width:18%"></i></div><small>7 each</small></div>
+    <div class="row"><span>test_config</span><div class="bar"><i style="width:15%"></i></div><small>6</small></div>
+    <div class="row"><span>seed, db, client</span><div class="bar"><i style="width:10%"></i></div><small>4 each</small></div>
+    <div class="row"><span>test_consumer</span><div class="bar"><i style="width:8%"></i></div><small>3</small></div>
+    <div class="row"><span>cli, logging_utils, errors</span><div class="bar"><i style="width:4%"></i></div><small>2, 1, 1</small></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Smoke test: 7 of 7</h3>
+      <div class="scroll"><table>
+        <tr><th>Check</th><th>Result</th></tr>
+        <tr><td>Kafka has 7 topics</td><td><span class="tag t-ok">pass</span></td></tr>
+        <tr><td>At least 4 Flink jobs running</td><td><span class="tag t-ok">pass</span></td></tr>
+        <tr><td>Lightning serves <code>order_state</code></td><td><span class="tag t-ok">pass</span></td></tr>
+        <tr><td>Lightning point lookup works</td><td><span class="tag t-ok">pass</span></td></tr>
+        <tr><td>Lightning rejects a DELETE with HTTP 400</td><td><span class="tag t-ok">pass</span></td></tr>
+        <tr><td>Iceberg tables have snapshots</td><td><span class="tag t-ok">pass</span></td></tr>
+        <tr><td>Dashboard health is OK</td><td><span class="tag t-ok">pass</span></td></tr>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3>Audits: 5 of 5</h3>
+      <div class="scroll"><table>
+        <tr><th>Audit</th><th>Result</th></tr>
+        <tr><td>Test gate: 241 tests, every module has a test</td><td><span class="tag t-ok">pass</span></td></tr>
+        <tr><td>Secret scan: no hard-coded secrets</td><td><span class="tag t-ok">pass</span></td></tr>
+        <tr><td><code>.gitignore</code> policy check</td><td><span class="tag t-ok">pass</span></td></tr>
+        <tr><td>Containerfile lint (<code>flink/Containerfile</code>)</td><td><span class="tag t-ok">pass</span></td></tr>
+        <tr><td>Project audit (8 PASS lines)</td><td><span class="tag t-ok">pass</span></td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Cloud profile: not verified.</strong> The Terraform code and the Flink SQL for Confluent Cloud are written and covered by static tests only.
+    No Confluent account was available, so <code>terraform apply</code> has never run, and terraform is not installed on this machine.
+  </div>
+</section>
+
+<section id="limits">
+  <h2><span class="n">6</span>Known limits</h2>
+  <p class="lead">What the demo does not do, and the trade-offs behind it.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Emulations</h3>
+      <ul class="clean">
+        <li>Local <b>Lightning Tables</b> are an emulation: a SQLite store fed by a Kafka consumer, behind a read-only API. They are not the Confluent product.</li>
+        <li>Local <b>Tableflow</b> is an emulation: Flink jobs write Iceberg tables to object storage. It is not the managed service.</li>
+        <li>The Lightning guard blocks writes, aggregates and <code>GROUP BY</code>; the dashboard counts rows with filters instead.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Iceberg</h3>
+      <ul class="clean">
+        <li>PyIceberg cannot read upsert-mode (equality-delete) tables, so all four Tableflow tables are <code>append</code>.</li>
+        <li><code>analytics.py</code> dedupes on read to get the latest state.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Operations</h3>
+      <ul class="clean">
+        <li>Flink job state is lost if the Podman VM crashes, and SeaweedFS can then need a reset.</li>
+        <li><code>compose down</code> resets all data; <code>compose stop</code> keeps it.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Cloud</h3>
+      <ul class="clean">
+        <li>The cloud profile is untested against a real account.</li>
+        <li>Confluent Cloud resources are billed by the hour. Destroy them after a trial.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout info">
+    <strong>Ideas, not committed work.</strong> Apply the cloud profile with a real account; read Iceberg upsert tables once PyIceberg supports them. Nothing is currently in development.
+  </div>
+</section>
+
+<section id="start">
+  <h2><span class="n">7</span>Get started</h2>
+  <p class="lead">The commands come from <code>Docs/Quickstart.md</code>, which has the full details and prerequisites.</p>
+<pre class="ascii">scripts/start.sh            # start Podman machine, containers, Lightning API, dashboard, generator
+scripts/smoke_test.sh       # verify the running stack (7 checks)
+scripts/stop.sh             # stop host processes
+scripts/stop.sh --all       # also cancel Flink jobs and stop the containers
+
+bash .bob/skills/test-gate/scripts/run_tests.sh .   # run the 241 unit tests</pre>
+  <div class="callout good">
+    <strong>Tip.</strong> Run <code>scripts/stop.sh --all</code> to pause the demo without losing data. Use <code>compose down</code> only when you want a clean reset.
+  </div>
+</section>
+
+</main>
+
+<div class="wrap">
+  <footer>Streamhouse Demo · Northwind Outfitters · Apache-2.0, based on confluentinc/quickstart-streamhouse · static page, no JavaScript, no external assets</footer>
+</div>
+
+</body>
+</html>

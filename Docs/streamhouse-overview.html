@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streamhouse Demo – Overview for business readers</title>
+<style>
+  :root{
+    --bg:#f6f8fc; --card:#ffffff; --line:#dde3f0; --text:#1b2238; --muted:#566080;
+    --a:#4f46e5; --b:#06b6d4; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --okbg:#e8f7ee; --warnbg:#fff4e0; --badbg:#fdeaea; --infobg:#e8f3fb;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,"Segoe UI",system-ui,Roboto,sans-serif;line-height:1.65;color:var(--text);background:var(--bg);font-size:17px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  header.hero{background:linear-gradient(135deg,#312e81,#4f46e5 45%,#0891b2);color:#fff;padding:70px 0 54px;text-align:center}
+  .badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;background:#ffffff26;border:1px solid #ffffff55}
+  h1{font-size:clamp(2rem,5.5vw,3.4rem);margin:.4em 0 .25em;letter-spacing:-.02em;line-height:1.15}
+  .sub{max-width:720px;margin:0 auto;font-size:1.15rem;color:#e8eeff}
+  nav{position:sticky;top:0;z-index:10;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 22px}
+  nav a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px;font-size:.92rem}
+  nav a:hover,nav a:focus{background:#eef0fb;color:var(--a)}
+  section{padding:54px 0 6px}
+  h2{font-size:1.75rem;margin:0 0 8px;line-height:1.25}
+  h2 .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;margin-right:10px;font-size:1rem;color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}
+  h3{margin:0 0 6px;font-size:1.12rem}
+  .lead{color:var(--muted);margin:0 0 24px;max-width:780px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 1px 2px #1b223810}
+  .card p{margin:.35em 0;color:var(--muted);font-size:.97rem}
+  .big{font-size:2.3rem;line-height:1;margin-bottom:6px}
+  .ico{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:#fff;font-weight:700;font-size:1.2rem;margin-bottom:10px;background:linear-gradient(135deg,var(--a),var(--b))}
+  .tag{display:inline-block;font-size:.78rem;font-weight:600;padding:3px 11px;border-radius:999px;margin:2px 4px 2px 0}
+  .t-ok{color:var(--ok);background:var(--okbg)} .t-warn{color:var(--warn);background:var(--warnbg)}
+  .t-bad{color:var(--bad);background:var(--badbg)} .t-info{color:#0b6a99;background:var(--infobg)}
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:stretch}
+  .flow>div{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center}
+  .flow>div b{display:block;margin-bottom:4px}
+  .flow>div span{font-size:.9rem;color:var(--muted)}
+  .flow>div:not(:last-child):after{content:"\2192";position:absolute;right:-14px;top:50%;transform:translateY(-50%);font-size:1.3rem;color:var(--a);z-index:2;background:var(--bg);border-radius:50%;width:20px;text-align:center;line-height:20px}
+  .callout{border-left:5px solid var(--warn);background:var(--warnbg);border-radius:10px;padding:14px 18px;margin:18px 0}
+  .callout.info{border-color:#0b6a99;background:var(--infobg)}
+  .callout.good{border-color:var(--ok);background:var(--okbg)}
+  table{width:100%;border-collapse:collapse;font-size:.96rem}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+  .scroll{overflow-x:auto}
+  ul.clean{margin:.4em 0;padding-left:1.15em;color:var(--muted);font-size:.97rem}
+  ul.clean li{margin:.3em 0}
+  .story{counter-reset:s;display:grid;gap:12px}
+  .story>div{counter-increment:s;position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 62px}
+  .story>div:before{content:counter(s);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(135deg,var(--a),var(--b))}
+  .story b{display:block}
+  .story span{color:var(--muted);font-size:.96rem}
+  .mock{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .mock .bar{background:#eef0fb;padding:8px 14px;font-size:.85rem;color:var(--muted);border-bottom:1px solid var(--line)}
+  .mock .body{padding:12px 14px}
+  .quote{font-size:1.1rem;color:var(--text);border-left:4px solid var(--a);padding:4px 0 4px 16px;margin:0 0 20px;font-style:italic}
+  footer{margin:60px 0 30px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;text-align:center}
+  @media (max-width:640px){.flow>div:not(:last-child):after{display:none} body{font-size:16px}}
+  @media print{nav{display:none} header.hero{background:#fff;color:#000} .sub{color:#333} .card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">Business overview · Northwind Outfitters</span>
+    <h1>Knowing about a late order<br>before the customer does</h1>
+    <p class="sub">The Streamhouse demo shows how a retailer can follow every order, every shipment and every stock level
+      as it happens, spot problems early and still keep a clean history for later analysis.</p>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#why">Why it matters</a><a href="#scenario">The scenario</a><a href="#journey">How it works</a>
+  <a href="#risk">Spotting risk</a><a href="#screens">What you see</a><a href="#value">Value</a>
+  <a href="#honest">What to keep in mind</a><a href="#next">Next steps</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="why">
+  <h2><span class="n">1</span>Why this demo exists</h2>
+  <p class="lead">Most companies learn about a late delivery from an angry customer. This demo shows a different way to run order fulfilment.</p>
+  <p class="quote">“Every order is a promise. The sooner we see a promise at risk, the more we can do about it.”</p>
+  <div class="grid g3">
+    <div class="card"><div class="big">⏱</div><h3>Act while it still matters</h3><p>Problems show up within moments of happening, not in tomorrow’s report.</p></div>
+    <div class="card"><div class="big">🔎</div><h3>One shared picture</h3><p>Customer service, warehouse and planning teams all look at the same up-to-date facts.</p></div>
+    <div class="card"><div class="big">📚</div><h3>A trustworthy history</h3><p>Every change is kept, so you can look back at any past moment and explain what happened.</p></div>
+  </div>
+</section>
+
+<section id="scenario">
+  <h2><span class="n">2</span>The business scenario</h2>
+  <p class="lead">Northwind Outfitters is a fictional online retailer selling outdoor gear. It makes a delivery promise on every order.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>What happens day to day</h3>
+      <ul class="clean">
+        <li>Customers place orders, each with a promised delivery date.</li>
+        <li>The warehouse prepares parcels, and carriers move them.</li>
+        <li>Stock levels change constantly as items sell and shipments arrive.</li>
+        <li>Sometimes an item runs out, or a carrier slips behind schedule.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>The questions the business asks</h3>
+      <ul class="clean">
+        <li>Which orders are at risk of arriving late <b>right now</b>?</li>
+        <li>Which products are about to run out?</li>
+        <li>What is the current state of one specific order?</li>
+        <li>How are we doing overall, and how did we do last week?</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout info">
+    <strong>All data in the demo is made up.</strong> A generator creates a steady flow of realistic orders, shipments and stock changes, so the demo behaves like a busy shop without using any real customer information.
+  </div>
+</section>
+
+<section id="journey">
+  <h2><span class="n">3</span>How the pieces work together</h2>
+  <p class="lead">Think of a busy airport. Things arrive, are sorted, are shown on the departure board, and are logged for later review. The demo works in the same way.</p>
+
+  <div class="flow">
+    <div><b>1. Events arrive</b><span>Orders, shipments and stock changes are reported as they happen.</span></div>
+    <div><b>2. They are understood</b><span>Rules combine the events into a clear picture of each order and product.</span></div>
+    <div><b>3. Answers are instant</b><span>The latest picture can be looked up immediately, like a departure board.</span></div>
+    <div><b>4. History is kept</b><span>Every change is also stored in an organised archive for analysis.</span></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card">
+      <div class="ico">A</div>
+      <h3>The news feed: events as they happen</h3>
+      <p>Every order placed, parcel scanned or stock count updated is announced the moment it occurs. Nothing waits for an overnight batch.</p>
+    </div>
+    <div class="card">
+      <div class="ico">B</div>
+      <h3>The analyst: turning events into meaning</h3>
+      <p>Continuously running rules read the feed and keep four ready-to-use summaries up to date: the state of each order, the health of each product, a list of alerts, and overall performance figures.</p>
+    </div>
+    <div class="card">
+      <div class="ico">C</div>
+      <h3>The departure board: instant look-ups</h3>
+      <p>The latest state of any order or product is available in an instant, so a service agent can answer a customer straight away.</p>
+    </div>
+    <div class="card">
+      <div class="ico">D</div>
+      <h3>The archive: a reliable history</h3>
+      <p>All changes are saved in a well-organised, tamper-evident archive. You can go back to how things looked at an earlier moment and compare with today.</p>
+    </div>
+  </div>
+</section>
+
+<section id="risk">
+  <h2><span class="n">4</span>Spotting delivery risk</h2>
+  <p class="lead">The heart of the demo is one simple rule, applied to every order, that sorts each into one of three levels.</p>
+  <div class="grid g3">
+    <div class="card"><span class="tag t-ok">On track</span><h3>Nothing to worry about</h3><p>The order is expected to arrive in time.</p></div>
+    <div class="card"><span class="tag t-warn">High risk</span><h3>Needs attention</h3><p>The item is out of stock, or the carrier expects to arrive very close to the promised time.</p></div>
+    <div class="card"><span class="tag t-bad">Promise broken</span><h3>The customer has been let down</h3><p>The order arrived after the promise, or the promised time has passed and it has not arrived.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Every risky order comes with a reason</h3>
+    <p>So the right team can act without investigating first.</p>
+    <div class="scroll"><table>
+      <tr><th>Reason</th><th>What it means</th><th>Who might act</th></tr>
+      <tr><td>Carrier delay</td><td>The parcel is moving, but too slowly to arrive on time.</td><td>Logistics, customer service</td></tr>
+      <tr><td>Stock shortage</td><td>The item is not available to ship.</td><td>Purchasing, planning</td></tr>
+      <tr><td>Promise passed</td><td>The promised time has gone and the order is still on its way.</td><td>Customer service</td></tr>
+      <tr><td>Late delivery</td><td>The order was delivered after the promise.</td><td>Service quality, carrier management</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="screens">
+  <h2><span class="n">5</span>What users see</h2>
+  <p class="lead">The demo includes a simple web dashboard for business users. It has six pages.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Instant look-up</h3><p>Type an order or product reference and see its current state straight away.</p></div>
+    <div class="card"><h3>At-risk orders</h3><p>A live list of orders that are high risk or already late, with the reason for each.</p></div>
+    <div class="card"><h3>Product stock health</h3><p>Which products are healthy, running low or out of stock.</p></div>
+    <div class="card"><h3>Alerts feed</h3><p>A running list of broken promises, newest first.</p></div>
+    <div class="card"><h3>History</h3><p>Past results from the archive, including a look at how things stood at an earlier moment.</p></div>
+    <div class="card"><h3>System health</h3><p>A quick check that every part of the demo is up and working.</p></div>
+  </div>
+
+  <div class="mock" style="margin-top:20px" role="img" aria-label="Illustration of the at-risk orders page, with sample rows">
+    <div class="bar">Illustration · At-risk orders</div>
+    <div class="body scroll"><table>
+      <tr><th>Order</th><th>Level</th><th>Reason</th><th>Promised</th></tr>
+      <tr><td>Sample order A</td><td><span class="tag t-bad">Promise broken</span></td><td>Late delivery</td><td>Yesterday</td></tr>
+      <tr><td>Sample order B</td><td><span class="tag t-warn">High risk</span></td><td>Stock shortage</td><td>Tomorrow</td></tr>
+      <tr><td>Sample order C</td><td><span class="tag t-warn">High risk</span></td><td>Carrier delay</td><td>Today</td></tr>
+    </table></div>
+  </div>
+  <p style="color:var(--muted);font-size:.9rem">The table above is an illustration with invented rows, not a live screenshot.</p>
+</section>
+
+<section id="value">
+  <h2><span class="n">6</span>Outcomes and value</h2>
+  <p class="lead">What the demo lets a business reader see and conclude.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>For customer service</h3>
+      <ul class="clean"><li>Answer “where is my order?” from the current state, not from yesterday’s report.</li><li>Contact customers before they have to chase you.</li></ul>
+    </div>
+    <div class="card">
+      <h3>For operations and planning</h3>
+      <ul class="clean"><li>See stock problems and carrier slowdowns as they emerge.</li><li>Prioritise the orders that matter most today.</li></ul>
+    </div>
+    <div class="card">
+      <h3>For management</h3>
+      <ul class="clean"><li>Track overall fulfilment performance in one place.</li><li>Compare today with the past using a single, consistent record.</li></ul>
+    </div>
+    <div class="card">
+      <h3>For the organisation</h3>
+      <ul class="clean"><li>One shared set of facts, so teams stop arguing about whose numbers are right.</li><li>The same approach works for any process driven by events, such as payments, logistics or customer activity.</li></ul>
+    </div>
+  </div>
+  <div class="callout good">
+    <strong>Verified result.</strong> In the demo environment the full chain was run end to end: orders flowed in, the four summaries were produced, instant look-ups returned answers, and the archive recorded the history. The demo’s automated checks all passed.
+  </div>
+</section>
+
+<section id="honest">
+  <h2><span class="n">7</span>What to keep in mind</h2>
+  <p class="lead">An honest picture of what this demo is, and what it is not.</p>
+  <div class="grid g2">
+    <div class="card">
+      <span class="tag t-info">Demonstration</span>
+      <h3>It runs on a single computer</h3>
+      <p>The demo is designed for learning and showing, not for handling a real company’s traffic.</p>
+    </div>
+    <div class="card">
+      <span class="tag t-warn">Simplified</span>
+      <h3>Two features are stand-ins</h3>
+      <p>The instant look-up and the automatic archive feeding are simplified versions built for the demo. The commercial cloud service provides the real, fully managed versions.</p>
+    </div>
+    <div class="card">
+      <span class="tag t-warn">Not yet tried</span>
+      <h3>The cloud version has not been run</h3>
+      <p>A cloud setup is prepared and has been checked for correctness on paper, but it has never been started because no cloud account was available. It also runs at an hourly cost once started.</p>
+    </div>
+    <div class="card">
+      <span class="tag t-info">Made-up data</span>
+      <h3>No real customers or orders</h3>
+      <p>Names, orders and figures are generated. Results illustrate the idea; they are not business forecasts.</p>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <h2><span class="n">8</span>Possible next steps</h2>
+  <p class="lead">These are ideas for discussion, not committed work.</p>
+  <div class="story">
+    <div><b>See it live</b><span>Ask the demo team for a walk-through of the six dashboard pages.</span></div>
+    <div><b>Pick a real process</b><span>Choose one process in your organisation where earlier warning would change decisions.</span></div>
+    <div><b>Try the cloud version</b><span>Run the prepared cloud setup with a real account to confirm it behaves like the local demo.</span></div>
+  </div>
+  <div class="callout info">
+    Looking for the technical details? See the companion document <a href="streamhouse-demo.html">Streamhouse Demo – technical overview</a>.
+  </div>
+</section>
+
+</main>
+
+<div class="wrap">
+  <footer>Streamhouse Demo · Northwind Outfitters (fictional) · Based on the open-source Streamhouse quickstart (Apache-2.0) · Static page, no scripts, no external content</footer>
+</div>
+
+</body>
+</html>
