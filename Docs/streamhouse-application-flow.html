@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streamhouse retail demo: technical application flow</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px 16px 48px; background:var(--bg); color:var(--text);
+         font:16px/1.6 -apple-system, "Segoe UI", system-ui, Helvetica, Arial, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; text-align: center; }
+  h1 { margin:0 0 8px; font-size: 1.9rem; }
+  .lead { margin:0 auto 24px; max-width: 760px; color:var(--muted); }
+  figure { margin:0; padding:12px; background:var(--panel); border:1px solid var(--border); border-radius:14px; }
+  figure img { display:block; width:100%; height:auto; border-radius:8px; }
+  figcaption { margin-top:12px; color:var(--muted); font-size:.9rem; }
+  .steps { margin:28px auto 0; padding:0; max-width: 760px; text-align:left; color:var(--muted); font-size:.95rem;
+           columns: 2; column-gap: 32px; list-style-position: inside; }
+  .steps li { margin-bottom:4px; break-inside: avoid; }
+  .steps b { color:var(--text); font-weight:600; }
+  nav { margin-top:28px; font-size:.9rem; }
+  nav a { color:var(--accent); text-decoration:none; margin:0 10px; }
+  nav a:hover { text-decoration: underline; }
+  @media (max-width: 640px) { .steps { columns: 1; } h1 { font-size:1.5rem; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Technical application flow</h1>
+  <p class="lead">How an event travels through the Streamhouse retail demo: Kafka, Flink, Lightning Tables,
+    Tableflow and Iceberg. The animation loops; each of the eight steps lasts two seconds.</p>
+
+  <figure>
+    <img src="streamhouse-application-flow.gif" width="1200" height="800"
+         alt="Animated diagram of the technical flow: a data generator feeds Kafka raw topics, Flink SQL writes four data products back to Kafka, Lightning Tables serve the latest row per key to a query API and dashboard, and Tableflow writes the topics to Apache Iceberg.">
+    <figcaption>Figure: Kafka &rarr; Flink &rarr; Kafka data products &rarr; Lightning Tables (serving) and Tableflow &rarr; Iceberg (history).
+      Lightning Tables and Tableflow are local emulations of the Confluent services.</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li><b>Ingest:</b> events enter Kafka as JSON</li>
+    <li><b>Durable log:</b> Kafka raw topics</li>
+    <li><b>Process:</b> Flink SQL on event time</li>
+    <li><b>Data products:</b> written back to Kafka</li>
+    <li><b>Lightning Tables:</b> latest row per key</li>
+    <li><b>Serve:</b> read-only API and dashboard</li>
+    <li><b>Tableflow:</b> topics become Iceberg tables</li>
+    <li><b>Iceberg:</b> snapshots, time travel, history</li>
+  </ol>
+
+  <nav>
+    <a href="streamhouse-demo.html">Technical overview</a>
+    <a href="streamhouse-user-walkthrough.html">User walkthrough</a>
+    <a href="streamhouse-overview.html">Business overview</a>
+    <a href="Architecture.md">Architecture</a>
+  </nav>
+</main>
+</body>
+</html>
