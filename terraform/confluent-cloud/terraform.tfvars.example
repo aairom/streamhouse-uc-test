@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (git-ignored) and adjust. Keep the API key and secret out of this file:
+#   export TF_VAR_confluent_cloud_api_key=...
+#   export TF_VAR_confluent_cloud_api_secret=...
+resource_prefix  = "northwind"
+cloud_region     = "us-east-1"
+max_cfu          = 10
+enable_tableflow = true
