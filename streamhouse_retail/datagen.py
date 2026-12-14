@@ -178,7 +178,7 @@ class Simulator:
 
     def _shipment(self, ctx: dict[str, Any], status: str, estimated: float | None) -> None:
         self._emit("shipment_events", ctx["sid"], {
-            "shipment_id": ctx["sid"], "order_id": ctx["oid"], "warehouse": ctx["wh"],
+            "shipment_id": ctx["sid"], "order_id": ctx["oid"], "sku": ctx["sku"], "warehouse": ctx["wh"],
             "carrier": ctx["carrier"], "status": status,
             "estimated_delivery": None if estimated is None else _ts(estimated),
             "order_ts": _ts(ctx["order_ts"]), "promised_delivery_by": _ts(ctx["deliver_by"]),

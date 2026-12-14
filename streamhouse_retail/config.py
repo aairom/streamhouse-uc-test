@@ -48,6 +48,7 @@ class Settings:
     lightning_api_key: str
     lightning_api_secret: str
     iceberg_catalog_url: str
+    iceberg_catalog_url_flink: str
     iceberg_warehouse: str
     s3_endpoint: str
     s3_endpoint_flink: str
@@ -102,6 +103,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         lightning_api_key=os.environ.get("CONFLUENT_RTCE_API_KEY", ""),
         lightning_api_secret=os.environ.get("CONFLUENT_RTCE_API_SECRET", ""),
         iceberg_catalog_url=os.environ.get("ICEBERG_CATALOG_URL", "http://localhost:8181"),
+        iceberg_catalog_url_flink=os.environ.get("ICEBERG_CATALOG_URL_FLINK", "http://iceberg-rest:8181"),
         iceberg_warehouse=os.environ.get("ICEBERG_WAREHOUSE", "s3://warehouse/"),
         s3_endpoint=os.environ.get("S3_ENDPOINT", "http://localhost:8333"),
         s3_endpoint_flink=os.environ.get("S3_ENDPOINT_FLINK", "http://seaweedfs:8333"),
