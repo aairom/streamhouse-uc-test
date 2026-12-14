@@ -1,0 +1,4 @@
+# Extra packages for STREAMHOUSE_PROFILE=cloud (Confluent Cloud, Avro + Schema Registry).
+-r requirements.txt
+confluent-kafka[avro,schemaregistry]>=2.6,<3
+fastavro>=1.9,<2
