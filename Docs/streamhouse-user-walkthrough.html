@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streamhouse Demo – User guide and walkthrough</title>
+<style>
+  :root{
+    --bg:#f6f8fc; --card:#ffffff; --line:#dde3f0; --text:#1b2238; --muted:#566080;
+    --a:#4f46e5; --b:#06b6d4; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --okbg:#e8f7ee; --warnbg:#fff4e0; --badbg:#fdeaea; --infobg:#e8f3fb;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,"Segoe UI",system-ui,Roboto,sans-serif;line-height:1.65;color:var(--text);background:var(--bg);font-size:17px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  header.hero{background:linear-gradient(135deg,#312e81,#4f46e5 45%,#0891b2);color:#fff;padding:64px 0 48px;text-align:center}
+  .badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;background:#ffffff26;border:1px solid #ffffff55}
+  h1{font-size:clamp(2rem,5.5vw,3.2rem);margin:.4em 0 .25em;letter-spacing:-.02em;line-height:1.15}
+  .sub{max-width:720px;margin:0 auto;font-size:1.12rem;color:#e8eeff}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+  .meta span{padding:5px 13px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff44;font-size:.88rem}
+  nav{position:sticky;top:0;z-index:10;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 22px}
+  nav a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px;font-size:.92rem}
+  nav a:hover,nav a:focus{background:#eef0fb;color:var(--a)}
+  section{padding:52px 0 6px}
+  h2{font-size:1.7rem;margin:0 0 8px;line-height:1.25}
+  h2 .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;margin-right:10px;font-size:1rem;color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}
+  h3{margin:0 0 6px;font-size:1.12rem}
+  .lead{color:var(--muted);margin:0 0 22px;max-width:790px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 1px 2px #1b223810}
+  .card p{margin:.35em 0;color:var(--muted);font-size:.97rem}
+  .tag{display:inline-block;font-size:.78rem;font-weight:600;padding:3px 11px;border-radius:999px;margin:2px 4px 2px 0}
+  .t-ok{color:var(--ok);background:var(--okbg)} .t-warn{color:var(--warn);background:var(--warnbg)}
+  .t-bad{color:var(--bad);background:var(--badbg)} .t-info{color:#0b6a99;background:var(--infobg)}
+  .callout{border-left:5px solid var(--warn);background:var(--warnbg);border-radius:10px;padding:14px 18px;margin:18px 0}
+  .callout.info{border-color:#0b6a99;background:var(--infobg)}
+  .callout.good{border-color:var(--ok);background:var(--okbg)}
+  table{width:100%;border-collapse:collapse;font-size:.96rem}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+  .scroll{overflow-x:auto}
+  ul.clean,ol.clean{margin:.4em 0;padding-left:1.2em;color:var(--muted);font-size:.97rem}
+  ul.clean li,ol.clean li{margin:.3em 0}
+  /* user stories */
+  .story{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:16px;padding:22px 24px;margin-bottom:18px;box-shadow:0 1px 2px #1b223810}
+  .story .id{font-size:.78rem;font-weight:700;letter-spacing:.08em;color:var(--a);text-transform:uppercase}
+  .story h3{font-size:1.25rem;margin:2px 0 10px}
+  .story .ays{margin:0 0 12px;line-height:1.7}
+  .story .ays b{color:var(--a)}
+  .story h4{margin:14px 0 4px;font-size:.9rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .story .edge{background:#f3f5fc;border-radius:10px;padding:8px 14px}
+  /* walkthrough */
+  .step{counter-increment:s;position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px 20px 74px;margin-bottom:16px;box-shadow:0 1px 2px #1b223810}
+  .step:before{content:counter(s);position:absolute;left:20px;top:18px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1.05rem;background:linear-gradient(135deg,var(--a),var(--b))}
+  .steps{counter-reset:s}
+  .step h3{margin-bottom:2px}
+  .step .where{font-size:.85rem;color:var(--a);font-weight:600;margin-bottom:6px}
+  .step .why{margin-top:10px;padding:8px 14px;border-radius:10px;background:var(--okbg);color:#14532d;font-size:.95rem}
+  .step .why b{color:var(--ok)}
+  .step .sees{margin-top:10px;padding:8px 14px;border-radius:10px;background:var(--infobg);color:#0b4a6b;font-size:.95rem}
+  .shot{margin:12px 0 4px;border:2px dashed #b7c0dc;border-radius:12px;background:repeating-linear-gradient(135deg,#f6f8fc,#f6f8fc 12px,#eef1fa 12px,#eef1fa 24px);padding:20px;text-align:center;color:var(--muted);font-size:.9rem}
+  .shot b{display:block;color:var(--text);margin-bottom:2px}
+  .btn{display:inline-block;padding:2px 10px;border:1px solid #9aa6d4;border-radius:6px;background:#fff;font-weight:600;font-size:.9em;color:var(--text);white-space:nowrap}
+  .menu{display:inline-block;padding:1px 9px;border-radius:6px;background:#eef0fb;color:var(--a);font-weight:600;font-size:.92em;white-space:nowrap}
+  .checklist{list-style:none;padding:0;margin:.4em 0}
+  .checklist li{padding:6px 0 6px 30px;position:relative;color:var(--muted);font-size:.97rem}
+  .checklist li:before{content:"\2610";position:absolute;left:4px;color:var(--a);font-size:1.1rem}
+  footer{margin:60px 0 30px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;text-align:center}
+  @media (max-width:640px){body{font-size:16px} .step{padding:20px 18px 20px 18px;padding-top:62px} .step:before{top:14px}}
+  @media print{nav{display:none} header.hero{background:#fff;color:#000} .sub{color:#333} .meta span{color:#000;border-color:#999} .card,.step,.story{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">User guide · Northwind Outfitters</span>
+    <h1>Streamhouse Demo<br>User stories and walkthrough</h1>
+    <p class="sub">A step-by-step tour, in plain language, of how a business user finds late orders and stock problems
+      early, and why that matters to customers.</p>
+    <div class="meta">
+      <span>For: customer service, operations, planning, management</span>
+      <span>No technical knowledge needed</span>
+      <span>About 15 minutes</span>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#context">Context</a><a href="#stories">User stories</a><a href="#before">Before you start</a>
+  <a href="#walkthrough">Walkthrough</a><a href="#scenarios">Real-life scenarios</a><a href="#help">If something looks wrong</a>
+  <a href="#glossary">Glossary</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="context">
+  <h2><span class="n">1</span>Context</h2>
+  <p class="lead">Northwind Outfitters is a fictional online retailer of outdoor gear. Every order carries a delivery promise. The demo shows what it is like to see, as it happens, which of those promises are at risk.</p>
+  <div class="grid g3">
+    <div class="card"><h3>The goal</h3><p>Find late orders and low stock <b>before</b> customers complain, and keep a reliable history.</p></div>
+    <div class="card"><h3>The data</h3><p>Everything on screen is made up. A generator creates a steady stream of realistic orders, shipments and stock changes.</p></div>
+    <div class="card"><h3>The tool</h3><p>A simple web dashboard with six pages, listed in a menu on the left of the screen.</p></div>
+  </div>
+  <div class="callout info">
+    <strong>Want the bigger picture first?</strong> Read the business overview in
+    <a href="streamhouse-overview.html">Streamhouse Demo – Overview for business readers</a>. This guide builds on it.
+  </div>
+</section>
+
+<section id="stories">
+  <h2><span class="n">2</span>User stories</h2>
+  <p class="lead">Three people, three goals. Each story says who needs what, why, and how you will know it works.</p>
+
+  <article class="story">
+    <div class="id">Story 1 · Customer service</div>
+    <h3>Answer “where is my order?” straight away</h3>
+    <p class="ays">As a <b>customer service representative</b>,<br>
+      I need to <b>look up the current state of one order</b>,<br>
+      so that <b>I can give a customer an accurate answer on the first contact, without asking another team</b>.</p>
+    <h4>Acceptance criteria</h4>
+    <ol class="clean">
+      <li>I can enter an order reference and see its current state within a few seconds.</li>
+      <li>The result shows the delivery promise, the risk level and, if there is a risk, the reason.</li>
+      <li>If the reference does not exist, I see a clear “no row” message rather than an error.</li>
+      <li>The information is up to date, not a day old.</li>
+    </ol>
+    <h4>Edge cases</h4>
+    <div class="edge"><ul class="clean">
+      <li>Mistyped reference: the page says nothing was found.</li>
+      <li>System temporarily unavailable: a warning explains what is down instead of a blank page.</li>
+    </ul></div>
+  </article>
+
+  <article class="story">
+    <div class="id">Story 2 · Operations</div>
+    <h3>Start the day with a list of orders in trouble</h3>
+    <p class="ays">As a <b>fulfilment coordinator</b>,<br>
+      I need to <b>see every order that is at high risk or already late, with the reason</b>,<br>
+      so that <b>I can send the right team to fix the right problem before the day goes wrong</b>.</p>
+    <h4>Acceptance criteria</h4>
+    <ol class="clean">
+      <li>A page lists at-risk orders, with warehouse, carrier, reason and promised delivery time.</li>
+      <li>Counts of orders per risk level are shown at the top.</li>
+      <li>The list is refreshed when I press <span class="btn">Refresh</span>.</li>
+      <li>When nothing is at risk, the page says so.</li>
+    </ol>
+    <h4>Edge cases</h4>
+    <div class="edge"><ul class="clean">
+      <li>Very busy day: the list is limited to the most recent entries so the page stays quick to read.</li>
+      <li>Same order flagged twice: the alerts page shows when it first became high risk and when it first became late.</li>
+    </ul></div>
+  </article>
+
+  <article class="story">
+    <div class="id">Story 3 · Planning and management</div>
+    <h3>Spot products running out and review the trend</h3>
+    <p class="ays">As an <b>operations manager</b>,<br>
+      I need to <b>see which products are low or out of stock, and compare today with the past days</b>,<br>
+      so that <b>I can reorder in time and judge whether our delivery performance is improving</b>.</p>
+    <h4>Acceptance criteria</h4>
+    <ol class="clean">
+      <li>A page lists products with the least stock first and labels each as healthy, low or out of stock.</li>
+      <li>I can choose a period (1 to 30 days) and get a performance summary: share of broken promises, time to ship by warehouse, and the products, warehouses and carriers behind most alerts.</li>
+      <li>I can tell at a glance whether every part of the demo is working.</li>
+    </ol>
+    <h4>Edge cases</h4>
+    <div class="edge"><ul class="clean">
+      <li>Not enough history yet (demo just started): the summary is short or empty, and the page tells me so.</li>
+      <li>A product with several warehouses: the “least stock in one warehouse” figure shows a shortage hidden by a healthy total.</li>
+    </ul></div>
+  </article>
+</section>
+
+<section id="before">
+  <h2><span class="n">3</span>Before you start</h2>
+  <p class="lead">Your demo host prepares the demo. You only need a web browser.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Checklist</h3>
+      <ul class="checklist">
+        <li>The demo host has started the demo and given you the dashboard address.</li>
+        <li>You opened that address in a modern web browser.</li>
+        <li>You see the title “Northwind Outfitters: order fulfilment on Streamhouse”.</li>
+        <li>A menu with six pages is on the left.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Good to know</h3>
+      <ul class="clean">
+        <li>Nothing you do on screen changes any data. The demo is read-only.</li>
+        <li>Data keeps arriving while you look, so numbers move from one visit to the next.</li>
+        <li>After a cold start, give the demo a few minutes to fill with orders.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="shot" role="img" aria-label="Placeholder for a screenshot of the dashboard home page"><b>Screenshot placeholder · Dashboard home</b>Page title at the top, menu of six pages on the left, a Refresh button under the menu.</div>
+</section>
+
+<section id="walkthrough">
+  <h2><span class="n">4</span>Step-by-step walkthrough</h2>
+  <p class="lead">Follow the steps in order. Each one says where to click, what you should see and why it matters. Menu names are written exactly as they appear on screen.</p>
+
+  <div class="steps">
+
+  <div class="step">
+    <h3>Check that everything is running</h3>
+    <div class="where">Menu: <span class="menu">Component health</span></div>
+    <p>Open this page first. It shows one coloured box per part of the demo.</p>
+    <div class="sees"><b>What you should see:</b> green boxes with a short status. A red box means that part is not reachable.</div>
+    <div class="why"><b>Why it matters:</b> if a part is down, other pages may look empty. Checking first saves you from drawing the wrong conclusion.</div>
+    <div class="shot" role="img" aria-label="Placeholder for a screenshot of the health page"><b>Screenshot placeholder</b>A list of green status boxes.</div>
+  </div>
+
+  <div class="step">
+    <h3>Get the big picture of risk</h3>
+    <div class="where">Menu: <span class="menu">At-risk orders</span> · top of the page</div>
+    <p>Look at the large numbers at the top. Each one is a risk level with the number of orders in it.</p>
+    <ul class="clean">
+      <li><span class="tag t-ok">OK</span> the order is expected on time.</li>
+      <li><span class="tag t-warn">HIGH</span> the item is out of stock, or the carrier is cutting it close.</li>
+      <li><span class="tag t-bad">BREACHED</span> the promise has been broken.</li>
+    </ul>
+    <div class="why"><b>Why it matters:</b> in a few seconds you know whether today is calm or busy.</div>
+    <div class="shot" role="img" aria-label="Placeholder for a screenshot of the risk counters"><b>Screenshot placeholder</b>Three large counters: OK, HIGH, BREACHED.</div>
+  </div>
+
+  <div class="step">
+    <h3>Read the list of orders in trouble</h3>
+    <div class="where">Menu: <span class="menu">At-risk orders</span> · table below the counters</div>
+    <p>Each row is an order that is high risk or already late. Useful columns:</p>
+    <table><tr><th>Column</th><th>What it tells you</th></tr>
+      <tr><td>order id</td><td>The order reference you can quote to a customer.</td></tr>
+      <tr><td>sla risk</td><td>HIGH or BREACHED.</td></tr>
+      <tr><td>risk reason</td><td>Why: carrier delay, stock shortage, promise passed or late delivery.</td></tr>
+      <tr><td>warehouse, carrier</td><td>Who to call.</td></tr>
+      <tr><td>promised delivery by</td><td>The date and time the customer was promised.</td></tr>
+    </table>
+    <div class="sees"><b>What you should see:</b> the most recent changes first. If no order is at risk, you see “No order is at risk.”</div>
+    <div class="why"><b>Why it matters:</b> this is your to-do list. The reason tells you which team should act.</div>
+  </div>
+
+  <div class="step">
+    <h3>See which products are about to run out</h3>
+    <div class="where">Menu: <span class="menu">SKU stock health</span></div>
+    <p>“SKU” is just a product reference. The list starts with the products that have the least stock available, after setting aside what is already promised to customers.</p>
+    <table><tr><th>Status</th><th>Meaning</th></tr>
+      <tr><td><span class="tag t-bad">STOCKOUT</span></td><td>At least one warehouse has nothing left to promise.</td></tr>
+      <tr><td><span class="tag t-warn">LOW</span></td><td>Stock is getting thin in at least one warehouse.</td></tr>
+      <tr><td><span class="tag t-ok">HEALTHY</span></td><td>Enough stock everywhere.</td></tr>
+    </table>
+    <div class="why"><b>Why it matters:</b> a stock-out today becomes a late order tomorrow. Planners can reorder or move stock first.</div>
+  </div>
+
+  <div class="step">
+    <h3>Review the alerts as they were raised</h3>
+    <div class="where">Menu: <span class="menu">Alerts feed</span></div>
+    <p>One alert appears the first time an order becomes high risk, and another the first time it becomes late. The newest alert is at the top.</p>
+    <div class="sees"><b>What you should see:</b> time of detection, order, level, reason, product, warehouse and carrier. Before any alert exists you see “No alerts yet.”</div>
+    <div class="why"><b>Why it matters:</b> you can see how early a problem was caught, and whether a pattern, such as one carrier, keeps coming back.</div>
+  </div>
+
+  <div class="step">
+    <h3>Look up one order or product</h3>
+    <div class="where">Menu: <span class="menu">Lightning Tables</span> · section “Follow one key”</div>
+    <p>This is the page for answering a single customer question.</p>
+    <ol class="clean">
+      <li>Under “Lightning table”, choose what you want to look at, for example the order summary.</li>
+      <li>In the box, the page pre-fills a real reference. Replace it with the one you need.</li>
+      <li>Press <span class="btn">Look up</span>.</li>
+    </ol>
+    <div class="sees"><b>What you should see:</b> two small tables side by side. The left one shows every update the order went through. The right one shows its latest state, which is the answer you give the customer.</div>
+    <div class="why"><b>Why it matters:</b> you get the current state in seconds and can also see the story behind it. If nothing matches, you see “No row with this key.”</div>
+    <div class="shot" role="img" aria-label="Placeholder for a screenshot of the lookup"><b>Screenshot placeholder</b>Left: history of updates. Right: the latest state.</div>
+  </div>
+
+  <div class="step">
+    <h3>Browse the latest state of many orders</h3>
+    <div class="where">Menu: <span class="menu">Lightning Tables</span> · top of the page</div>
+    <p>The first table lists which kinds of information can be looked up instantly and how many entries each holds. Below it, “latest rows” shows a sample of current states, one line per order or product.</p>
+    <p>If you are curious about the raw stream of updates behind it, press <span class="btn">Read newest messages</span>. This is optional.</p>
+    <div class="why"><b>Why it matters:</b> it shows the difference between “everything that ever happened” and “where things stand now”. Teams usually need the second one.</div>
+  </div>
+
+  <div class="step">
+    <h3>Ask your own question (optional)</h3>
+    <div class="where">Menu: <span class="menu">Lightning Tables</span> · section “Query a Lightning table”</div>
+    <p>If a colleague has given you a ready-made question, paste it into the box and press <span class="btn">Run query</span>. It can only read data, never change it.</p>
+    <div class="callout info">This step is for people comfortable with data questions. You can skip it and still follow the rest of the guide.</div>
+  </div>
+
+  <div class="step">
+    <h3>Compare with the past days</h3>
+    <div class="where">Menu: <span class="menu">Iceberg history</span></div>
+    <p>The other pages answer “what is true now?”. This one answers “how have we done lately?”.</p>
+    <ol class="clean">
+      <li>Move the <b>Window</b> slider to choose how many days to include (1 to 30).</li>
+      <li>Press <span class="btn">Run analytics</span>.</li>
+      <li>Read the five result tables.</li>
+    </ol>
+    <table><tr><th>Result</th><th>Use it to…</th></tr>
+      <tr><td>SLA breach rate</td><td>See the share of promises broken.</td></tr>
+      <tr><td>Order-to-ship hours by warehouse</td><td>Find the slowest warehouse.</td></tr>
+      <tr><td>SKUs behind the most alerts</td><td>Find problem products.</td></tr>
+      <tr><td>Warehouses and carriers behind the most alerts</td><td>Find problem partners.</td></tr>
+      <tr><td>Warehouse KPIs</td><td>Compare warehouses on one set of figures.</td></tr>
+    </table>
+    <div class="why"><b>Why it matters:</b> this supports decisions such as renegotiating with a carrier, using the saved history as evidence.</div>
+    <div class="shot" role="img" aria-label="Placeholder for a screenshot of the history page"><b>Screenshot placeholder</b>Slider, Run analytics button and five result tables.</div>
+  </div>
+
+  <div class="step">
+    <h3>Come back and refresh</h3>
+    <div class="where">Menu: bottom of the left panel · <span class="btn">Refresh</span></div>
+    <p>Data keeps flowing in. Press <span class="btn">Refresh</span> to reload the current page with the newest figures.</p>
+    <div class="why"><b>Why it matters:</b> you never work from stale numbers, and you can watch a problem appear or clear.</div>
+  </div>
+
+  </div>
+</section>
+
+<section id="scenarios">
+  <h2><span class="n">5</span>Real-life scenarios</h2>
+  <p class="lead">Three short examples of how the steps combine in daily work.</p>
+  <div class="grid g3">
+    <div class="card">
+      <h3>A customer calls</h3>
+      <p>“Where is my order?” Open <span class="menu">Lightning Tables</span>, use <b>Look up</b>, read the latest state, and tell the customer the real situation and the reason for any delay.</p>
+    </div>
+    <div class="card">
+      <h3>Morning stand-up</h3>
+      <p>Check <span class="menu">Component health</span>, then <span class="menu">At-risk orders</span> for the day’s list, then <span class="menu">SKU stock health</span> for products to reorder.</p>
+    </div>
+    <div class="card">
+      <h3>Monthly review</h3>
+      <p>Open <span class="menu">Iceberg history</span>, set the window to 30 days and run the analytics. Bring the carrier and warehouse tables to the meeting.</p>
+    </div>
+  </div>
+</section>
+
+<section id="help">
+  <h2><span class="n">6</span>If something looks wrong</h2>
+  <div class="scroll"><div class="card"><table>
+    <tr><th>What you see</th><th>What it usually means</th><th>What to do</th></tr>
+    <tr><td>A yellow warning box instead of a table</td><td>A part of the demo is not reachable.</td><td>Open <span class="menu">Component health</span> and tell the demo host which box is red.</td></tr>
+    <tr><td>“No rows yet” or an empty page</td><td>The demo has just started and has not collected enough data.</td><td>Wait a few minutes, then press <span class="btn">Refresh</span>.</td></tr>
+    <tr><td>“No order is at risk” / “No alerts yet”</td><td>Good news, or nothing has happened yet.</td><td>Check again later.</td></tr>
+    <tr><td>“No row with this key”</td><td>The reference is mistyped, or does not exist.</td><td>Check the reference and try again.</td></tr>
+    <tr><td>History page has no tables</td><td>The archive has not been filled yet.</td><td>Ask the demo host to confirm the archive feed is running.</td></tr>
+  </table></div></div>
+  <div class="callout">
+    <strong>Remember:</strong> this is a demonstration with made-up data. Two of its features are simplified stand-ins for the commercial cloud service, and the cloud version has not been run. See the overview document for details.
+  </div>
+</section>
+
+<section id="glossary">
+  <h2><span class="n">7</span>Glossary</h2>
+  <div class="scroll"><div class="card"><table>
+    <tr><th>Term on screen</th><th>Plain meaning</th></tr>
+    <tr><td>Promise / SLA</td><td>The delivery date and time promised to the customer.</td></tr>
+    <tr><td>Breached</td><td>The promise was broken.</td></tr>
+    <tr><td>SKU</td><td>A product reference.</td></tr>
+    <tr><td>Lightning Tables</td><td>The “departure board”: the latest state of each order or product, available instantly.</td></tr>
+    <tr><td>Iceberg history</td><td>The “archive”: the saved record of past changes, used for trends.</td></tr>
+    <tr><td>Key</td><td>The reference that identifies one order or product.</td></tr>
+    <tr><td>Profile (bottom of the left panel)</td><td>Which version of the demo you are looking at. It is information only.</td></tr>
+  </table></div></div>
+</section>
+
+</main>
+
+<div class="wrap">
+  <footer>Streamhouse Demo · Northwind Outfitters (fictional) · User guide · Companion to the
+    <a href="streamhouse-overview.html">business overview</a> and the <a href="streamhouse-demo.html">technical overview</a>
+    · Static page, no scripts, no external content</footer>
+</div>
+
+</body>
+</html>
