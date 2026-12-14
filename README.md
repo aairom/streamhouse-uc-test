@@ -85,6 +85,12 @@ sequenceDiagram
 
 More detail: [`Docs/Architecture.md`](Docs/Architecture.md).
 
+## Application Flow Diagram
+
+![Animated technical flow: Kafka, Flink, Lightning Tables, Tableflow and Iceberg](Docs/streamhouse-application-flow.gif)
+
+*Figure: the technical flow in eight steps (500 ms per frame). Events enter Kafka, Flink turns them into data products, Lightning Tables serve the latest state and Tableflow writes the history to Iceberg. Regenerate it with `.venv/bin/python -m streamhouse_retail.flow_gif`; the GIF is also available as [`Docs/streamhouse-application-flow.gif`](Docs/streamhouse-application-flow.gif).*
+
 ## Quick start
 
 Requirements: macOS or Linux, [Podman](https://podman.io) (7 CPUs and 6 GiB for the VM), Python 3.11+ and

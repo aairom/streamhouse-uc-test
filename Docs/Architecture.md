@@ -216,6 +216,7 @@ event-time temporal join, an aggregation, first-row deduplication and a one-hour
 | `duckdb` | `>=1.1,<2` | 1.5.6 | Analytical SQL over the Iceberg data (`analytics.py`) |
 | `psycopg[binary]` | `>=3.2,<4` | 3.3.10 | PostgreSQL driver (`db.py`), loaded only when PostgreSQL is selected |
 | `requests` | `>=2.32,<3` | 2.34.2 | Clients for the Lightning API, the Flink REST API and the SQL Gateway |
+| `pillow` | `>=10,<14` | 13.0.0 | Draws the animated application-flow GIF (`flow_gif.py`) |
 | `python-dotenv` | `>=1.0,<2` | 1.2.4 | Loads `.env` (`config.py`) |
 | `pyyaml` | `>=6.0,<7` | 6.0.4 | Reads `config/lightning.yaml` and `config/tableflow.yaml` |
 | `confluent-kafka[avro,schemaregistry]`, `fastavro` | `>=2.6,<3`, `>=1.9,<2` | cloud profile only (`requirements-cloud.txt`) | Avro serialisation with Schema Registry (`avro_publisher.py`) |
@@ -241,7 +242,7 @@ on `127.0.0.1` only. Data lives in the containers' writable layers, so `compose 
 
 | Tool | Scope |
 |---|---|
-| `pytest` | 241 unit tests in `tests/`; no containers needed. They include static checks of the cloud SQL against the topic contract |
+| `pytest` | 259 unit tests in `tests/`; no containers needed. They include static checks of the cloud SQL against the topic contract |
 | `scripts/smoke_test.sh` | Opt-in integration test of a running stack (7 checks: Kafka topics, Flink jobs, Lightning rows, Iceberg snapshots, dashboard) |
 | `.bob/skills/test-gate`, `project-audit`, `secure-config` | Project gates: run the tests, audit the project rules, scan for hard-coded secrets |
 
