@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streamhouse Demo – Screen capture plan</title>
+<style>
+  :root{
+    --bg:#f6f8fc; --card:#ffffff; --line:#dde3f0; --text:#1b2238; --muted:#566080;
+    --a:#4f46e5; --b:#06b6d4; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --okbg:#e8f7ee; --warnbg:#fff4e0; --badbg:#fdeaea; --infobg:#e8f3fb;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,"Segoe UI",system-ui,Roboto,sans-serif;line-height:1.6;color:var(--text);background:var(--bg);font-size:16.5px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  header.hero{background:linear-gradient(135deg,#312e81,#4f46e5 45%,#0891b2);color:#fff;padding:58px 0 44px;text-align:center}
+  .badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;background:#ffffff26;border:1px solid #ffffff55}
+  h1{font-size:clamp(1.9rem,5vw,3rem);margin:.4em 0 .25em;letter-spacing:-.02em;line-height:1.15}
+  .sub{max-width:740px;margin:0 auto;font-size:1.1rem;color:#e8eeff}
+  nav{position:sticky;top:0;z-index:10;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 22px}
+  nav a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px;font-size:.92rem}
+  nav a:hover,nav a:focus{background:#eef0fb;color:var(--a)}
+  section{padding:48px 0 6px}
+  h2{font-size:1.65rem;margin:0 0 8px;line-height:1.25}
+  h2 .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;margin-right:10px;font-size:1rem;color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}
+  h3{margin:0 0 6px;font-size:1.1rem}
+  .lead{color:var(--muted);margin:0 0 22px;max-width:800px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px #1b223810}
+  .card p{margin:.3em 0;color:var(--muted);font-size:.95rem}
+  .kpi{text-align:center}
+  .kpi b{display:block;font-size:2.2rem;line-height:1.1;color:var(--a)}
+  .kpi span{color:var(--muted);font-size:.9rem}
+  .tag{display:inline-block;font-size:.76rem;font-weight:600;padding:2px 10px;border-radius:999px;margin:2px 4px 2px 0}
+  .t-ok{color:var(--ok);background:var(--okbg)} .t-warn{color:var(--warn);background:var(--warnbg)}
+  .t-bad{color:var(--bad);background:var(--badbg)} .t-info{color:#0b6a99;background:var(--infobg)}
+  .callout{border-left:5px solid var(--warn);background:var(--warnbg);border-radius:10px;padding:14px 18px;margin:18px 0}
+  .callout.info{border-color:#0b6a99;background:var(--infobg)}
+  .callout.good{border-color:var(--ok);background:var(--okbg)}
+  table{width:100%;border-collapse:collapse;font-size:.93rem}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+  .scroll{overflow-x:auto}
+  ul.clean,ol.clean{margin:.4em 0;padding-left:1.2em;color:var(--muted);font-size:.95rem}
+  ul.clean li,ol.clean li{margin:.28em 0}
+  code{background:#eef0fb;border-radius:6px;padding:1px 6px;font-size:.88em}
+  pre{margin:0;overflow-x:auto;background:#12172b;color:#dbe4ff;border-radius:12px;padding:16px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  /* capture cards */
+  .cap{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:16px;padding:20px 24px;margin-bottom:16px;box-shadow:0 1px 2px #1b223810}
+  .cap .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
+  .cap .id{font-weight:800;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));border-radius:8px;padding:2px 11px;font-size:.9rem}
+  .cap h3{margin:0;font-size:1.12rem}
+  .cap dl{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:10px 0 0}
+  .cap dt{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:3px}
+  .cap dd{margin:0;font-size:.96rem}
+  .cap dd .menu{display:inline-block;padding:0 8px;border-radius:6px;background:#eef0fb;color:var(--a);font-weight:600;font-size:.92em;white-space:nowrap}
+  .wire{margin:12px 0 0;border:2px dashed #b7c0dc;border-radius:12px;padding:12px;background:repeating-linear-gradient(135deg,#f6f8fc,#f6f8fc 12px,#eef1fa 12px,#eef1fa 24px);color:var(--muted);font-size:.85rem;text-align:center}
+  footer{margin:56px 0 30px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;text-align:center}
+  @media (max-width:640px){.cap dl{grid-template-columns:1fr}.cap dt{padding-top:6px}}
+  @media print{nav{display:none} header.hero{background:#fff;color:#000} .sub{color:#333} .card,.cap{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">Documentation plan · Northwind Outfitters</span>
+    <h1>Streamhouse Demo<br>Screen capture plan</h1>
+    <p class="sub">Where screenshots will help readers most in the three Streamhouse documents, exactly what each one should show, and where it goes.</p>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#summary">Summary</a><a href="#rules">Capture rules</a><a href="#walkthrough">User walkthrough</a>
+  <a href="#overview">Business overview</a><a href="#technical">Technical overview</a><a href="#embed">How to embed</a><a href="#order">Capture session</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="summary">
+  <h2><span class="n">1</span>Summary</h2>
+  <p class="lead">Sixteen distinct screen captures cover the whole suite. Several are reused, so a single capture session is enough. Nothing in the three documents has been changed yet. This plan says what to capture and where to place it.</p>
+  <div class="grid g3">
+    <div class="card kpi"><b>16</b><span>distinct captures to take</span></div>
+    <div class="card kpi"><b>6</b><span>replace an existing placeholder or illustration</span></div>
+    <div class="card kpi"><b>4</b><span>reuses of an existing capture in another document</span></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>All captures at a glance</h3>
+    <div class="scroll"><table>
+      <tr><th>ID</th><th>Document and place</th><th>What it shows</th><th>Priority</th><th>Type</th></tr>
+      <tr><td><b>W1</b></td><td>Walkthrough · Before you start</td><td>Dashboard home, annotated</td><td><span class="tag t-bad">Must</span></td><td>Replaces placeholder</td></tr>
+      <tr><td><b>W2</b></td><td>Walkthrough · Step 1</td><td>Health page, all green</td><td><span class="tag t-bad">Must</span></td><td>Replaces placeholder</td></tr>
+      <tr><td><b>W3</b></td><td>Walkthrough · Step 2</td><td>Risk counters</td><td><span class="tag t-bad">Must</span></td><td>Replaces placeholder</td></tr>
+      <tr><td><b>W4</b></td><td>Walkthrough · Step 3</td><td>At-risk orders table</td><td><span class="tag t-bad">Must</span></td><td>New</td></tr>
+      <tr><td><b>W5</b></td><td>Walkthrough · Step 4</td><td>Stock health list</td><td><span class="tag t-bad">Must</span></td><td>New</td></tr>
+      <tr><td><b>W6</b></td><td>Walkthrough · Step 5</td><td>Alerts feed</td><td><span class="tag t-warn">Should</span></td><td>New</td></tr>
+      <tr><td><b>W7</b></td><td>Walkthrough · Step 6</td><td>Order look-up, history beside latest state</td><td><span class="tag t-bad">Must</span></td><td>Replaces placeholder</td></tr>
+      <tr><td><b>W8</b></td><td>Walkthrough · Step 7</td><td>Latest rows list</td><td><span class="tag t-warn">Should</span></td><td>New</td></tr>
+      <tr><td><b>W9</b></td><td>Walkthrough · Step 8</td><td>Optional question box with a result</td><td><span class="tag t-info">Could</span></td><td>New</td></tr>
+      <tr><td><b>W10</b></td><td>Walkthrough · Step 9</td><td>History page after “Run analytics”</td><td><span class="tag t-bad">Must</span></td><td>Replaces placeholder</td></tr>
+      <tr><td><b>O1</b></td><td>Overview · What users see</td><td>At-risk page (reuses W3 + W4)</td><td><span class="tag t-bad">Must</span></td><td>Replaces illustration, reuse</td></tr>
+      <tr><td><b>O2</b></td><td>Overview · Spotting delivery risk</td><td>Stock health (reuses W5)</td><td><span class="tag t-warn">Should</span></td><td>Reuse</td></tr>
+      <tr><td><b>O3</b></td><td>Overview · How the pieces work together</td><td>Order look-up (reuses W7)</td><td><span class="tag t-warn">Should</span></td><td>Reuse</td></tr>
+      <tr><td><b>O4</b></td><td>Overview · Outcomes and value</td><td>History results (reuses W10)</td><td><span class="tag t-info">Could</span></td><td>Reuse</td></tr>
+      <tr><td><b>T1</b></td><td>Technical · Key components</td><td>Lightning Tables page, topic beside table</td><td><span class="tag t-bad">Must</span></td><td>New</td></tr>
+      <tr><td><b>T2</b></td><td>Technical · Key components</td><td>Flink web console, 8 running jobs</td><td><span class="tag t-bad">Must</span></td><td>New</td></tr>
+      <tr><td><b>T3</b></td><td>Technical · Key components</td><td>Lightning API reference page</td><td><span class="tag t-info">Could</span></td><td>New</td></tr>
+      <tr><td><b>T4</b></td><td>Technical · Key components</td><td>Iceberg table status (crop of W10 page)</td><td><span class="tag t-warn">Should</span></td><td>New (same session)</td></tr>
+      <tr><td><b>T5</b></td><td>Technical · Results</td><td>Smoke test terminal output, 7 of 7</td><td><span class="tag t-bad">Must</span></td><td>New</td></tr>
+      <tr><td><b>T6</b></td><td>Technical · Get started</td><td>Start script terminal output</td><td><span class="tag t-warn">Should</span></td><td>New</td></tr>
+    </table></div>
+    <p>The sixteen distinct captures are W1–W10 and T1–T6; O1–O4 reuse W3/W4, W5, W7 and W10. Priority: <b>Must</b> carries the key message, <b>Should</b> clearly helps, <b>Could</b> is nice to have.</p>
+  </div>
+</section>
+
+<section id="rules">
+  <h2><span class="n">2</span>Rules for every capture</h2>
+  <p class="lead">Following the same rules keeps the images consistent and the documents safe to share.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Before taking captures</h3>
+      <ul class="clean">
+        <li>Start the demo and let the data generator run for at least 10 minutes, so all pages have content.</li>
+        <li>Check that the at-risk list contains both <b>HIGH</b> and <b>BREACHED</b> orders, and that the stock list has at least one product of each status. If not, wait or leave the generator running longer.</li>
+        <li>Check that the health page is all green. Capture history only after the archive feed has data.</li>
+        <li>Press <b>Refresh</b> just before each capture.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Technical settings</h3>
+      <ul class="clean">
+        <li>Browser window 1440 × 900, zoom 100 %, light theme, high-density screen if possible.</li>
+        <li>Hide bookmarks bar, other tabs and any personal profile picture.</li>
+        <li>PNG, at most 1600 px wide, under 300 KB each (run through a PNG optimiser).</li>
+        <li>File name <code>Docs/images/&lt;ID&gt;-&lt;short-name&gt;.png</code>, for example <code>W4-at-risk-table.png</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Annotation style</h3>
+      <ul class="clean">
+        <li>Use numbered circles in the document’s indigo (<code>#4f46e5</code>) with white digits, and thin indigo outlines.</li>
+        <li>At most four annotations per image, and every number is explained in the caption.</li>
+        <li>No arrows across tables. Highlight a column with an outline instead.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Keeping the non-technical documents clean</h3>
+      <ul class="clean">
+        <li>Crop out the grey explanatory caption under each page title. It names internal tools, a configuration file and local addresses.</li>
+        <li>The health page lists component names and a footer line with addresses. In W2, crop the footer line.</li>
+        <li>In terminal captures, use a short prompt so no user name or home folder path is visible.</li>
+        <li>All data is made up, so no privacy review of the content is needed.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="walkthrough">
+  <h2><span class="n">3</span>User walkthrough (<code>streamhouse-user-walkthrough.html</code>)</h2>
+  <p class="lead">Audience: business users following the guide while looking at the live dashboard. Captures sit directly under the step they illustrate, in reading order. Five already have a dashed placeholder (W1, W2, W3, W7, W10).</p>
+
+  <article class="cap">
+    <div class="top"><span class="id">W1</span><h3>Dashboard home, annotated</h3><span class="tag t-bad">Must</span><span class="tag t-info">Replaces placeholder</span></div>
+    <dl>
+      <dt>Capture</dt><dd>The dashboard as it opens, on the first page of the menu, <span class="menu">Lightning Tables</span>. Full browser content area.</dd>
+      <dt>State</dt><dd>Menu visible on the left with all six pages, <b>Refresh</b> button under it, the small profile line at the bottom of the menu. Page content can be whatever the first page shows.</dd>
+      <dt>Annotations</dt><dd>① page title, ② the menu of six pages, ③ the Refresh button.</dd>
+      <dt>Purpose</dt><dd>Orients the reader before any step: where the title, the menu and the refresh button are. Every later step says “open page X in the menu”, so the reader needs to find the menu first.</dd>
+      <dt>Insert at</dt><dd>Section “Before you start”, replacing the existing placeholder “Dashboard home”.</dd>
+      <dt>Alt text</dt><dd>“The dashboard home page, with the title at the top, a menu of six pages on the left and a Refresh button below it.”</dd>
+      <dt>Reuse</dt><dd>Crop the bottom of the menu for step 10 (“Come back and refresh”). No separate capture is needed.</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">W2</span><h3>Health page, everything running</h3><span class="tag t-bad">Must</span><span class="tag t-info">Replaces placeholder</span></div>
+    <dl>
+      <dt>Capture</dt><dd><span class="menu">Component health</span> page.</dd>
+      <dt>State</dt><dd>All four boxes green, each with a short status line. Crop out the footer line with addresses.</dd>
+      <dt>Annotations</dt><dd>① one green box, with a note “running”.</dd>
+      <dt>Purpose</dt><dd>Shows what “all good” looks like, so a user who later sees red or yellow knows it is abnormal and what to report.</dd>
+      <dt>Insert at</dt><dd>Step 1 “Check that everything is running”, replacing its placeholder.</dd>
+      <dt>Alt text</dt><dd>“The health page showing four green status boxes, one for each part of the demo.”</dd>
+      <dt>Optional</dt><dd>A second, smaller capture with one red box for the troubleshooting table (can be produced by pausing one part of the demo before the session). Place it in “If something looks wrong”.</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">W3</span><h3>Risk counters</h3><span class="tag t-bad">Must</span><span class="tag t-info">Replaces placeholder</span></div>
+    <dl>
+      <dt>Capture</dt><dd><span class="menu">At-risk orders</span>, top of the page: title and the row of three counters. Crop out the grey caption.</dd>
+      <dt>State</dt><dd>Counters for OK, HIGH and BREACHED, all non-zero, with OK clearly the largest.</dd>
+      <dt>Annotations</dt><dd>① OK (on track), ② HIGH (needs attention), ③ BREACHED (promise broken).</dd>
+      <dt>Purpose</dt><dd>Gives the “today is calm or busy” feeling in one glance and anchors the three risk levels used throughout the suite.</dd>
+      <dt>Insert at</dt><dd>Step 2 “Get the big picture of risk”, after the three-level list, replacing its placeholder.</dd>
+      <dt>Alt text</dt><dd>“Three counters showing how many orders are OK, high risk and breached.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">W4</span><h3>At-risk orders table</h3><span class="tag t-bad">Must</span><span class="tag t-info">New</span></div>
+    <dl>
+      <dt>Capture</dt><dd><span class="menu">At-risk orders</span>, the table under the counters (include a thin slice of the counters for context).</dd>
+      <dt>State</dt><dd>At least 8 rows, a mix of HIGH and BREACHED, and at least three different reasons visible (for example carrier delay, stock shortage, late delivery). Horizontally scroll fully left so the order reference and risk level columns show.</dd>
+      <dt>Annotations</dt><dd>① the order reference column, ② the risk reason column, ③ the warehouse and carrier columns, ④ the promised delivery column.</dd>
+      <dt>Purpose</dt><dd>Turns the column table in the text into something recognisable. The reader sees that “reason” tells them which team to contact.</dd>
+      <dt>Insert at</dt><dd>Step 3 “Read the list of orders in trouble”, directly under the column table.</dd>
+      <dt>Alt text</dt><dd>“A table of at-risk orders with their risk level, the reason, the warehouse, the carrier and the promised delivery time.”</dd>
+      <dt>Reuse</dt><dd>Combine with W3 into one tall image for O1.</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">W5</span><h3>Stock health list</h3><span class="tag t-bad">Must</span><span class="tag t-info">New</span></div>
+    <dl>
+      <dt>Capture</dt><dd><span class="menu">SKU stock health</span> page. Crop out the grey caption.</dd>
+      <dt>State</dt><dd>List sorted with the lowest available stock first. At least one STOCKOUT, one LOW and several HEALTHY rows visible, with the available stock figure shown.</dd>
+      <dt>Annotations</dt><dd>① the status column, ② the “available stock” figure of the first row, ③ the lowest single-warehouse figure.</dd>
+      <dt>Purpose</dt><dd>Shows that the products at risk are at the top, and that the status words in the text match the screen.</dd>
+      <dt>Insert at</dt><dd>Step 4 “See which products are about to run out”, under the status table.</dd>
+      <dt>Alt text</dt><dd>“A list of products with the least stock first, each marked as stock-out, low or healthy.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">W6</span><h3>Alerts feed</h3><span class="tag t-warn">Should</span><span class="tag t-info">New</span></div>
+    <dl>
+      <dt>Capture</dt><dd><span class="menu">Alerts feed</span> page.</dd>
+      <dt>State</dt><dd>At least 10 alerts, newest first. Both levels (HIGH and BREACHED) present, and at least one order appearing twice, once for each level, to show the escalation.</dd>
+      <dt>Annotations</dt><dd>① the detection time of the newest alert, ② the same order appearing twice.</dd>
+      <dt>Purpose</dt><dd>Makes the idea of “first time it became high risk, first time it became late” concrete, and shows how early a problem was caught.</dd>
+      <dt>Insert at</dt><dd>Step 5 “Review the alerts as they were raised”, after the explanation paragraph.</dd>
+      <dt>Alt text</dt><dd>“A feed of alerts, newest first, showing when each order became high risk or breached.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">W7</span><h3>Order look-up, history beside latest state</h3><span class="tag t-bad">Must</span><span class="tag t-info">Replaces placeholder</span></div>
+    <dl>
+      <dt>Capture</dt><dd><span class="menu">Lightning Tables</span>, the “Follow one key” section after pressing <b>Look up</b>. Choose the order summary table.</dd>
+      <dt>State</dt><dd>An order reference filled in. Left table lists at least three versions of that order, showing the risk level changing over time. Right table shows exactly one row, the current state. Pick an order that went from OK to HIGH if possible.</dd>
+      <dt>Annotations</dt><dd>① the reference box and Look up button, ② the history on the left, ③ the current state on the right.</dd>
+      <dt>Purpose</dt><dd>The most important capture for the customer-service story. It shows one answer to give the customer, and the story behind it.</dd>
+      <dt>Insert at</dt><dd>Step 6 “Look up one order or product”, replacing its placeholder.</dd>
+      <dt>Alt text</dt><dd>“Two tables side by side. On the left, every update an order went through. On the right, its latest state.”</dd>
+      <dt>Reuse</dt><dd>Also used as O3 in the overview.</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">W8</span><h3>Latest rows list</h3><span class="tag t-warn">Should</span><span class="tag t-info">New</span></div>
+    <dl>
+      <dt>Capture</dt><dd><span class="menu">Lightning Tables</span>, the right-hand pane “latest rows” only. Leave out the left pane and the table of enabled topics, which show internal names.</dd>
+      <dt>State</dt><dd>The order summary selected, about ten rows, one line per order.</dd>
+      <dt>Annotations</dt><dd>① “one line per order”.</dd>
+      <dt>Purpose</dt><dd>Contrasts “current state of many orders” with the history in W7, which is the main idea of this step.</dd>
+      <dt>Insert at</dt><dd>Step 7 “Browse the latest state of many orders”, after the first paragraph.</dd>
+      <dt>Alt text</dt><dd>“A list with the current state of each order, one line per order.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">W9</span><h3>Optional question box with a result</h3><span class="tag t-info">Could</span><span class="tag t-info">New</span></div>
+    <dl>
+      <dt>Capture</dt><dd><span class="menu">Lightning Tables</span>, section “Query a Lightning table”, after pressing <b>Run query</b> with the pre-filled question.</dd>
+      <dt>State</dt><dd>Default question in the box, five result rows below.</dd>
+      <dt>Annotations</dt><dd>① the box, ② the Run query button.</dd>
+      <dt>Purpose</dt><dd>Lets readers who skip this optional step still recognise the part of the screen, and reassures them it is safe to ignore.</dd>
+      <dt>Insert at</dt><dd>Step 8 “Ask your own question (optional)”, before the grey note.</dd>
+      <dt>Alt text</dt><dd>“A text box containing a question, a Run query button and a small table of results.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">W10</span><h3>History page after “Run analytics”</h3><span class="tag t-bad">Must</span><span class="tag t-info">Replaces placeholder</span></div>
+    <dl>
+      <dt>Capture</dt><dd><span class="menu">Iceberg history</span>. Slider, <b>Run analytics</b> button and the first two result tables (breach rate and order-to-ship hours by warehouse). Take one full-page capture and crop it twice: this image, and T4.</dd>
+      <dt>State</dt><dd>Window set to 7 days. Both result tables filled with several rows.</dd>
+      <dt>Annotations</dt><dd>① the window slider, ② the Run analytics button, ③ the breach rate table.</dd>
+      <dt>Purpose</dt><dd>Shows the shift from “now” to “over the last days”, and what a trend answer looks like.</dd>
+      <dt>Insert at</dt><dd>Step 9 “Compare with the past days”, replacing its placeholder.</dd>
+      <dt>Alt text</dt><dd>“The history page with a day slider, a Run analytics button and tables showing the share of broken promises and shipping times by warehouse.”</dd>
+      <dt>Reuse</dt><dd>Also used as O4 in the overview.</dd>
+    </dl>
+  </article>
+</section>
+
+<section id="overview">
+  <h2><span class="n">4</span>Business overview (<code>streamhouse-overview.html</code>)</h2>
+  <p class="lead">Audience: stakeholders who will not use the dashboard themselves. They need a few real-looking pictures, not a tour. All four captures are reused from the walkthrough set, so nothing extra has to be taken.</p>
+
+  <article class="cap">
+    <div class="top"><span class="id">O1</span><h3>At-risk orders, the real page</h3><span class="tag t-bad">Must</span><span class="tag t-info">Replaces illustration</span></div>
+    <dl>
+      <dt>Capture</dt><dd>W3 and W4 stacked into one image: the three counters on top, the first 5 to 6 table rows below. Columns limited to order, risk level, reason and promised delivery if the table can be narrowed by cropping.</dd>
+      <dt>Purpose</dt><dd>The current “Illustration” table uses invented rows. A real capture is more credible, and shows that the demo is a working product rather than a mock-up.</dd>
+      <dt>Insert at</dt><dd>Section “What users see”, replacing the box labelled “Illustration · At-risk orders” and the line below it that says it is not a live screenshot. Update that line to say the image is a capture of the demo with made-up data.</dd>
+      <dt>Alt text</dt><dd>“The at-risk orders page, with counters for each risk level and a list of orders that need attention.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">O2</span><h3>Stock health</h3><span class="tag t-warn">Should</span><span class="tag t-info">Reuse of W5</span></div>
+    <dl>
+      <dt>Capture</dt><dd>W5, cropped to the first 6 rows.</dd>
+      <dt>Purpose</dt><dd>Supports the “Stock shortage” row of the reasons table: a visible list of products running out is the early warning behind it.</dd>
+      <dt>Insert at</dt><dd>Section “Spotting delivery risk”, under the reasons table.</dd>
+      <dt>Alt text</dt><dd>“A list of products with the least stock first, marked stock-out, low or healthy.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">O3</span><h3>Order look-up</h3><span class="tag t-warn">Should</span><span class="tag t-info">Reuse of W7</span></div>
+    <dl>
+      <dt>Capture</dt><dd>W7 with annotations ② and ③ only (history and current state).</dd>
+      <dt>Purpose</dt><dd>Makes the “departure board” and “news feed” analogy visible: the updates on the left become one clear state on the right.</dd>
+      <dt>Insert at</dt><dd>Section “How the pieces work together”, after the four cards A to D.</dd>
+      <dt>Alt text</dt><dd>“On the left, every update an order went through. On the right, the order’s latest state.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">O4</span><h3>Trend results</h3><span class="tag t-info">Could</span><span class="tag t-info">Reuse of W10</span></div>
+    <dl>
+      <dt>Capture</dt><dd>W10 cropped to the two result tables, without the slider.</dd>
+      <dt>Purpose</dt><dd>Backs the “For management” card: one consistent record to compare today with the past.</dd>
+      <dt>Insert at</dt><dd>Section “Outcomes and value”, before the green “Verified result” note.</dd>
+      <dt>Alt text</dt><dd>“Tables showing the share of broken promises and shipping times by warehouse over the last days.”</dd>
+    </dl>
+  </article>
+</section>
+
+<section id="technical">
+  <h2><span class="n">5</span>Technical overview (<code>streamhouse-demo.html</code>)</h2>
+  <p class="lead">Audience: engineers and technical reviewers. Here captures serve as evidence that the claims in the text hold on a real running stack. The page uses a dark theme, so dark-theme captures fit best.</p>
+
+  <article class="cap">
+    <div class="top"><span class="id">T1</span><h3>Lightning Tables page, topic beside table</h3><span class="tag t-bad">Must</span><span class="tag t-info">New</span></div>
+    <dl>
+      <dt>Capture</dt><dd>Dashboard <span class="menu">Lightning Tables</span> page, uncropped, after pressing <b>Read newest messages</b>.</dd>
+      <dt>State</dt><dd>Order summary selected. Left: several versions of the same key from the topic. Right: one row per key. The “Enabled topics” table is visible at the top.</dd>
+      <dt>Purpose</dt><dd>Shows the key idea of Lightning Tables in one picture: an append-only log on the left and its latest-row view on the right.</dd>
+      <dt>Insert at</dt><dd>Section “Key components”, in the Lightning Tables card or immediately below the card grid.</dd>
+      <dt>Alt text</dt><dd>“The Lightning Tables page with the newest topic messages on the left and the latest row per key on the right.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">T2</span><h3>Flink web console with 8 running jobs</h3><span class="tag t-bad">Must</span><span class="tag t-info">New</span></div>
+    <dl>
+      <dt>Capture</dt><dd>Flink web console, “Running Jobs” list.</dd>
+      <dt>State</dt><dd>Eight jobs in state RUNNING: four data-product jobs and four Tableflow jobs. All names visible, no failed or restarting job.</dd>
+      <dt>Purpose</dt><dd>Visual proof for the “8 Flink jobs” figure on the status cards, and shows how the jobs are named.</dd>
+      <dt>Insert at</dt><dd>Section “Key components”, in the Flink card. A smaller copy next to the “8” card in “State at a glance” is optional.</dd>
+      <dt>Alt text</dt><dd>“The Flink console listing eight running jobs.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">T3</span><h3>Lightning API reference page</h3><span class="tag t-info">Could</span><span class="tag t-info">New</span></div>
+    <dl>
+      <dt>Capture</dt><dd>The API documentation page of the Lightning service, with the endpoint list expanded.</dd>
+      <dt>State</dt><dd>Three endpoints visible: health, list of tables, and the query endpoint (which only accepts read-only questions). No endpoint that creates, changes or deletes data is listed.</dd>
+      <dt>Purpose</dt><dd>Supports the statement that the service is read-only and shows the small surface developers can call (three endpoints).</dd>
+      <dt>Insert at</dt><dd>Section “Key components”, in the Lightning Tables card, after T1.</dd>
+      <dt>Alt text</dt><dd>“The Lightning API reference listing the read-only endpoints.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">T4</span><h3>Iceberg table status</h3><span class="tag t-warn">Should</span><span class="tag t-info">New, from the W10 session</span></div>
+    <dl>
+      <dt>Capture</dt><dd>Dashboard <span class="menu">Iceberg history</span>, the “Tables” status table at the top.</dd>
+      <dt>State</dt><dd>Four tables, each with snapshot count above 0, a record count and a recent last-commit time. Mode column shows append for all four.</dd>
+      <dt>Purpose</dt><dd>Evidence that Tableflow is writing to Iceberg and that the tables are append-only, as the “Known limits” section states.</dd>
+      <dt>Insert at</dt><dd>Section “Key components”, in the Iceberg card.</dd>
+      <dt>Alt text</dt><dd>“A table listing four Iceberg tables with their snapshot counts, record counts and last commit times.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">T5</span><h3>Smoke test output</h3><span class="tag t-bad">Must</span><span class="tag t-info">New</span></div>
+    <dl>
+      <dt>Capture</dt><dd>Terminal after running <code>scripts/smoke_test.sh</code>.</dd>
+      <dt>State</dt><dd>All seven check lines marked as passed, and the final summary line. Short prompt, no user name or folder path.</dd>
+      <dt>Purpose</dt><dd>Turns the “7 of 7” claim and the results table into verifiable output.</dd>
+      <dt>Insert at</dt><dd>Section “Results”, next to the smoke test table.</dd>
+      <dt>Alt text</dt><dd>“Terminal output of the smoke test, with all seven checks passing.”</dd>
+    </dl>
+  </article>
+
+  <article class="cap">
+    <div class="top"><span class="id">T6</span><h3>Start script output</h3><span class="tag t-warn">Should</span><span class="tag t-info">New</span></div>
+    <dl>
+      <dt>Capture</dt><dd>Terminal after running <code>scripts/start.sh</code> on an already running stack, which is the quickest repeatable run.</dd>
+      <dt>State</dt><dd>The step lines and the printed addresses of the dashboard and other consoles.</dd>
+      <dt>Purpose</dt><dd>Shows readers what a successful start looks like and where to open the dashboard.</dd>
+      <dt>Insert at</dt><dd>Section “Get started”, under the command block.</dd>
+      <dt>Alt text</dt><dd>“Terminal output of the start script ending with the dashboard address.”</dd>
+    </dl>
+  </article>
+</section>
+
+<section id="embed">
+  <h2><span class="n">6</span>How to embed the captures</h2>
+  <p class="lead">Use a figure with a caption, in the same style as the current dashed placeholders, so layout does not change.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Markup, to replace each placeholder</h3>
+<pre>&lt;figure class="fig"&gt;
+  &lt;img src="images/W4-at-risk-table.png"
+       alt="A table of at-risk orders with ..."
+       loading="lazy"&gt;
+  &lt;figcaption&gt;① order reference · ② reason ·
+    ③ warehouse and carrier · ④ promised time&lt;/figcaption&gt;
+&lt;/figure&gt;</pre>
+      <p style="margin-top:10px">Add a small style rule to each page: <code>.fig{margin:12px 0}</code>, <code>.fig img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px}</code>, <code>.fig figcaption{font-size:.88rem;color:var(--muted)}</code>.</p>
+    </div>
+    <div class="card">
+      <h3>Choices to make</h3>
+      <ul class="clean">
+        <li><b>Relative files</b> (recommended): images in <code>Docs/images/</code>. Pages stay light and images are easy to replace. The pages are then no longer a single file, so keep the folder next to them.</li>
+        <li><b>Embedded images:</b> encode each PNG into the page. Pages stay a single file, but grow by about a third of the image size, so keep captures small.</li>
+        <li>Either way, there are still no scripts and no external resources.</li>
+        <li>Keep the dashed placeholder in place for any capture not yet taken, so no page ever has a broken image.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout info">
+    <strong>Dates and versions.</strong> Add “Captured on &lt;date&gt; with made-up data” once in each document’s footer. Retake the captures when the dashboard layout changes.
+  </div>
+</section>
+
+<section id="order">
+  <h2><span class="n">7</span>Suggested capture session</h2>
+  <p class="lead">One sitting of about 45 minutes, ordered to avoid going back and forth.</p>
+  <div class="scroll"><div class="card"><table>
+    <tr><th>#</th><th>Do</th><th>Produces</th></tr>
+    <tr><td>1</td><td>Start the demo, wait 10 minutes, run the smoke test</td><td>T6 (start), T5 (smoke)</td></tr>
+    <tr><td>2</td><td>Open the Flink console and the Lightning API reference page</td><td>T2, T3</td></tr>
+    <tr><td>3</td><td>Dashboard, menu order: open <span class="menu" style="display:inline-block;padding:0 8px;border-radius:6px;background:#eef0fb;color:#4f46e5;font-weight:600">Lightning Tables</span> first</td><td>W1, W7, W8, W9, T1</td></tr>
+    <tr><td>4</td><td>Open <b>At-risk orders</b>, <b>SKU stock health</b> and <b>Alerts feed</b></td><td>W3, W4, W5, W6 (then O1, O2)</td></tr>
+    <tr><td>5</td><td>Open <b>Iceberg history</b>, set 7 days, press Run analytics</td><td>W10, T4 (then O4)</td></tr>
+    <tr><td>6</td><td>Open <b>Component health</b></td><td>W2</td></tr>
+    <tr><td>7</td><td>Crop, annotate, optimise, name files, then replace the placeholders</td><td>All figures and O3</td></tr>
+  </table></div></div>
+  <div class="callout good">
+    <strong>Done when:</strong> every ID above has an image in <code>Docs/images/</code> (or a kept placeholder), every image has alt text, each caption explains its numbered marks, and the three documents still open with no script and no external resource.
+  </div>
+</section>
+
+</main>
+
+<div class="wrap">
+  <footer>Streamhouse Demo · Northwind Outfitters (fictional) · Screen capture plan · Companion to the
+    <a href="streamhouse-user-walkthrough.html">user walkthrough</a>, the <a href="streamhouse-overview.html">business overview</a>
+    and the <a href="streamhouse-demo.html">technical overview</a> · Static page, no scripts, no external content</footer>
+</div>
+
+</body>
+</html>
