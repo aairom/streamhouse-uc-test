@@ -24,9 +24,9 @@ WAREHOUSES = [
     ("WH-CENTRAL", "Dallas Fulfilment Centre", "US-CENTRAL", 8.0),
 ]
 CARRIERS = [
-    ("SWIFTSHIP", "SwiftShip Express", 36.0, 0.04),
-    ("ROADRUNNER", "RoadRunner Freight", 60.0, 0.10),
-    ("ECONOPOST", "EconoPost Ground", 84.0, 0.22),
+    ("SWIFTSHIP", "SwiftShip Express", 12.0, 0.04),
+    ("ROADRUNNER", "RoadRunner Freight", 20.0, 0.10),
+    ("ECONOPOST", "EconoPost Ground", 30.0, 0.22),
 ]
 # (sku, name, category, unit_price, popularity weight, initial stock per warehouse)
 PRODUCTS = [

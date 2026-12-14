@@ -27,7 +27,8 @@ def topic_config(spec: TopicSpec) -> dict[str, str]:
 
 
 def admin_client(settings: Settings) -> AdminClient:
-    return AdminClient({"bootstrap.servers": settings.kafka_bootstrap, **settings.kafka_security})
+    return AdminClient({"bootstrap.servers": settings.kafka_bootstrap, "broker.address.family": "v4",
+                        **settings.kafka_security})
 
 
 def _wait(futures: dict[str, Any], what: str, tolerate: tuple[str, ...] = ()) -> list[str]:

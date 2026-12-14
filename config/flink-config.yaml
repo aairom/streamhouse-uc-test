@@ -47,7 +47,7 @@ restart-strategy:
 table:
   exec:
     source:
-      idle-timeout: 5s
+      idle-timeout: 15s
     state:
       ttl: 24h
 

@@ -126,11 +126,12 @@ ORDER_STATE = TopicSpec(
     key="order_id",
     semantics="upsert",
     kind="data_product",
-    description="Current fulfilment state and SLA risk of every order (Flink).",
+    description="Current fulfilment state and SLA risk of every order, in event time (Flink).",
     columns=(
         _s("order_id", False), _s("customer_id"), _s("sku"), _s("warehouse"), _i("qty"),
         _t("order_ts"), _t("promised_delivery_by"), _s("fulfilment_status"), _s("carrier"),
         _t("estimated_delivery"), _i("stock_available"), _s("sla_risk"), _s("risk_reason"),
+        _t("as_of"),
     ),
 )
 
@@ -139,10 +140,10 @@ SKU_STOCK_HEALTH = TopicSpec(
     key="sku",
     semantics="upsert",
     kind="data_product",
-    description="Open demand versus available stock per SKU (Flink).",
+    description="Stock versus reservations per SKU, incl. the emptiest warehouse (Flink).",
     columns=(
         _s("sku", False), _i("on_hand_total"), _i("reserved_total"), _i("available_stock"),
-        _s("stock_status"),
+        _i("min_warehouse_available"), _s("stock_status"),
     ),
 )
 
@@ -151,7 +152,7 @@ SLA_BREACH_ALERTS = TopicSpec(
     key="order_id",
     semantics="append",
     kind="data_product",
-    description="First time an order turned HIGH or BREACHED (Flink).",
+    description="One alert the first time an order reaches HIGH and again when it first reaches BREACHED (Flink).",
     columns=(
         _s("order_id", False), _s("sku"), _s("warehouse"), _s("sla_risk"), _s("risk_reason"),
         _s("carrier"), _t("promised_delivery_by"), _t("detected_at"),
@@ -163,7 +164,7 @@ FULFILMENT_KPIS = TopicSpec(
     key="kpi_key",
     semantics="upsert",
     kind="data_product",
-    description="One-minute fulfilment KPIs per warehouse (Flink).",
+    description="Hourly (event time) fulfilment KPIs per warehouse (Flink).",
     columns=(
         _s("kpi_key", False), _t("window_start", False), _t("window_end", False), _s("warehouse", False),
         _i("events"), _i("shipped"), _i("delivered"), _i("late_deliveries"), _i("delayed"),
@@ -219,7 +220,10 @@ def validate_record(spec: TopicSpec, record: dict[str, Any]) -> dict[str, Any]:
         if col.type == "timestamp":
             if isinstance(value, datetime):
                 value = fmt_ts(value)
-            parse_ts(value)
+            try:
+                parse_ts(value)
+            except (ValueError, AttributeError) as exc:
+                raise StreamhouseError(f"{spec.name}.{col.name} is not a valid timestamp: {value!r}") from exc
         clean[col.name] = float(value) if col.type == "double" else value
     return clean
 

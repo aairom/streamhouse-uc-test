@@ -9,5 +9,5 @@ cat > "$CONF" <<EOF
 {"identities":[{"name":"streamhouse","credentials":[{"accessKey":"${S3_ACCESS_KEY}","secretKey":"${S3_SECRET_KEY}"}],
 "actions":["Admin","Read","Write","List","Tagging"]}]}
 EOF
-exec weed server -dir=/data -ip=0.0.0.0 -master.volumeSizeLimitMB=256 -volume.max=30 \
+exec weed server -dir=/data -ip="${SEAWEED_HOST:-seaweedfs}" -ip.bind=0.0.0.0 -master.volumeSizeLimitMB=256 -volume.max=30 \
   -filer -s3 -s3.port=8333 -s3.config="$CONF"
