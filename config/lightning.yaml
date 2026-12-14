@@ -1,0 +1,35 @@
+# Lightning (local emulation): which topics are served as low-latency tables, and how.
+#
+# Real Confluent Lightning Tables are enabled per topic and return every version of a row, which readers
+# collapse to the newest per key. This service mirrors that behaviour on top of SQLite or PostgreSQL.
+#
+#   key      column(s) that identify a row
+#   version  column ordering the versions of a row (the newest wins)
+#   mode     latest   keep one row per key (an upsert); a stale version is ignored
+#            history  keep every version (key + version identify a row), like Lightning's raw output
+topics:
+  order_state:
+    key: [order_id]
+    version: as_of
+    mode: latest
+  sku_stock_health:
+    key: [sku]
+    mode: latest
+  sla_breach_alerts:
+    key: [order_id, sla_risk]
+    version: detected_at
+    mode: latest
+  inventory_levels:
+    key: [inventory_key]
+    version: as_of
+    mode: latest
+  inventory_history:
+    topic: inventory_levels
+    key: [inventory_key, as_of]
+    version: as_of
+    mode: history
+
+query:
+  max_rows: 200          # same cap as the real service
+  timeout_seconds: 5
+  max_query_chars: 2000

@@ -178,7 +178,8 @@ class Simulator:
 
     def _shipment(self, ctx: dict[str, Any], status: str, estimated: float | None) -> None:
         self._emit("shipment_events", ctx["sid"], {
-            "shipment_id": ctx["sid"], "order_id": ctx["oid"], "sku": ctx["sku"], "warehouse": ctx["wh"],
+            "shipment_id": ctx["sid"], "order_id": ctx["oid"], "customer_id": ctx["cid"], "sku": ctx["sku"],
+            "qty": ctx["qty"], "warehouse": ctx["wh"],
             "carrier": ctx["carrier"], "status": status,
             "estimated_delivery": None if estimated is None else _ts(estimated),
             "order_ts": _ts(ctx["order_ts"]), "promised_delivery_by": _ts(ctx["deliver_by"]),
@@ -219,7 +220,7 @@ class Simulator:
             "order_id": oid, "customer_id": customer.customer_id, "sku": product.sku, "warehouse": wh_id,
             "qty": qty, "channel": channel, "unit_price": product.unit_price, "order_ts": _ts(ts),
             "promised_ship_by": _ts(ship_by), "promised_delivery_by": _ts(deliver_by)})
-        ctx = {"sid": f"S-{oid[2:]}", "oid": oid, "sku": product.sku, "qty": qty, "wh": wh_id,
+        ctx = {"sid": f"S-{oid[2:]}", "oid": oid, "cid": customer.customer_id, "sku": product.sku, "qty": qty, "wh": wh_id,
                "carrier": carrier.carrier_id, "transit": carrier.transit_hours, "order_ts": ts,
                "deliver_by": deliver_by, "backordered": False}
         key = (product.sku, wh_id)

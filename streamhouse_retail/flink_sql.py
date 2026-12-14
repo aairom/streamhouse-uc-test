@@ -53,11 +53,16 @@ def _with(options: dict[str, str]) -> str:
 
 
 def source_ddl(topic: str, table: str, mode: Mode, time_column: str | None = None,
-               group: str | None = None) -> str:
-    """CREATE TABLE for reading `topic`. `upsert` gives a versioned changelog table keyed by the topic key."""
+               group: str | None = None, proctime: bool = False) -> str:
+    """CREATE TABLE for reading `topic`. `upsert` gives a versioned changelog table keyed by the topic key.
+
+    `proctime` adds a `proc` processing-time column, needed for insert-only first-row deduplication.
+    """
     spec = get_topic(topic)
     check_identifier(table)
     lines = _columns(spec)
+    if proctime:
+        lines.append("  `proc` AS PROCTIME()")
     if time_column:
         col = spec.column(time_column)
         if col.type != "timestamp":
@@ -88,7 +93,8 @@ def standard_tables() -> list[str]:
     return [
         source_ddl("orders", "log_orders", "append", "order_ts", "streamhouse-flink-orders"),
         source_ddl("inventory_levels", "src_inventory", "upsert", "as_of", "streamhouse-flink-inventory"),
-        source_ddl("shipment_events", "log_shipments", "append", "event_ts", "streamhouse-flink-shipments"),
+        source_ddl("shipment_events", "log_shipments", "append", "event_ts", "streamhouse-flink-shipments",
+                   proctime=True),
         sink_ddl("order_state"),
         sink_ddl("sku_stock_health"),
         sink_ddl("sla_breach_alerts"),

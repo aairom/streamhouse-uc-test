@@ -7,13 +7,14 @@ from __future__ import annotations
 
 import sqlite3
 import threading
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Sequence
 from urllib.parse import urlparse
 
 from streamhouse_retail.config import PROJECT_ROOT
-from streamhouse_retail.errors import ConfigError
+from streamhouse_retail.errors import ConfigError, QueryRejected
 from streamhouse_retail.logging_utils import get_logger
 
 log = get_logger(__name__)
@@ -124,6 +125,68 @@ class Database:
                     self._conn.rollback()
                 raise
             return [dict(r) for r in rows]
+
+    def query_limited(self, sql: str, max_rows: int, timeout: float,
+                      allowed_tables: Iterable[str] | None = None) -> tuple[list[str], list[list[Any]], bool]:
+        """Run an untrusted, already-validated SELECT with a row cap and a time limit.
+
+        Returns (columns, rows, truncated). SQLite: the connection is switched to query_only, an authorizer
+        allows only reads of `allowed_tables` and a progress handler aborts slow queries. PostgreSQL: the
+        transaction is READ ONLY with a statement_timeout (also use a read-only role in production).
+        """
+        allowed = {t.lower() for t in allowed_tables} if allowed_tables is not None else None
+        with self._lock:
+            try:
+                if self.backend == "sqlite":
+                    return self._sqlite_limited(sql, max_rows, timeout, allowed)
+                return self._postgres_limited(sql, max_rows, timeout)
+            except QueryRejected:
+                raise
+            except Exception as exc:
+                text = str(exc)
+                if "interrupt" in text.lower() or "timeout" in text.lower() or "canceling" in text.lower():
+                    raise QueryRejected(f"query exceeded the {timeout:g}s limit") from exc
+                raise QueryRejected(f"query failed: {text.splitlines()[0] if text else exc.__class__.__name__}") from exc
+
+    def _sqlite_limited(self, sql, max_rows, timeout, allowed):
+        deadline = time.monotonic() + timeout
+        conn = self._conn
+        deny = {"load_extension", "readfile", "writefile", "edit", "fts3_tokenizer"}
+
+        def authorizer(action, arg1, arg2, dbname, source):
+            if action == sqlite3.SQLITE_SELECT or action == sqlite3.SQLITE_RECURSIVE:
+                return sqlite3.SQLITE_OK
+            if action == sqlite3.SQLITE_READ:
+                ok = allowed is None or (arg1 or "").lower() in allowed
+                return sqlite3.SQLITE_OK if ok else sqlite3.SQLITE_DENY
+            if action == sqlite3.SQLITE_FUNCTION:
+                return sqlite3.SQLITE_DENY if (arg2 or "").lower() in deny else sqlite3.SQLITE_OK
+            return sqlite3.SQLITE_DENY
+
+        conn.execute("PRAGMA query_only=ON")
+        conn.set_authorizer(authorizer)
+        conn.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 20000)
+        try:
+            cur = conn.execute(sql)
+            columns = [d[0] for d in (cur.description or [])]
+            rows = cur.fetchmany(max_rows + 1)
+        finally:
+            conn.set_progress_handler(None, 0)
+            conn.set_authorizer(None)
+            conn.execute("PRAGMA query_only=OFF")
+        return columns, [list(r) for r in rows[:max_rows]], len(rows) > max_rows
+
+    def _postgres_limited(self, sql, max_rows, timeout):
+        try:
+            with self._conn.cursor() as cur:
+                cur.execute("SET TRANSACTION READ ONLY")
+                cur.execute(f"SET LOCAL statement_timeout = {int(timeout * 1000)}")
+                cur.execute(sql)
+                columns = [d.name for d in (cur.description or [])]
+                rows = cur.fetchmany(max_rows + 1)
+            return columns, [list(r.values()) for r in rows[:max_rows]], len(rows) > max_rows
+        finally:
+            self._conn.rollback()
 
     def table_exists(self, name: str) -> bool:
         if self.backend == "sqlite":

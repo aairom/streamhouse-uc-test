@@ -115,8 +115,8 @@ SHIPMENT_EVENTS = TopicSpec(
     kind="raw",
     description="Shipment lifecycle events, keyed by shipment (one shipment per order).",
     columns=(
-        _s("shipment_id", False), _s("order_id", False), _s("sku", False), _s("warehouse", False),
-        _s("carrier", False), _s("status", False), _t("estimated_delivery"), _t("order_ts", False),
+        _s("shipment_id", False), _s("order_id", False), _s("customer_id", False), _s("sku", False),
+        _i("qty", False), _s("warehouse", False), _s("carrier", False), _s("status", False), _t("estimated_delivery"), _t("order_ts", False),
         _t("promised_delivery_by", False), _t("event_ts", False),
     ),
 )
