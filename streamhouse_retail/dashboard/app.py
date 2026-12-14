@@ -32,7 +32,7 @@ def show(result: data.Loaded, empty: str = "No rows yet.") -> None:
     elif not result.rows:
         st.info(empty)
     else:
-        st.dataframe(pd.DataFrame(result.rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(result.rows), width="stretch", hide_index=True)
 
 
 def lightning_page(settings, client) -> None:
