@@ -113,7 +113,7 @@ def check_query(sql: str, allowed_tables: set[str], max_rows: int = MAX_LIMIT_DE
             name = tokens[i + 1].lower()
             if name not in allowed:
                 raise QueryRejected(f"table '{tokens[i + 1]}' is not enabled; enabled: {', '.join(sorted(allowed))}")
-            if tables:
+            if tables or (i + 2 < len(tokens) and tokens[i + 2] == ","):
                 raise QueryRejected("only one table per query is supported")
             tables.append(name)
         if low == "limit":
