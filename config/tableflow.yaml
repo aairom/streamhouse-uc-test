@@ -1,0 +1,19 @@
+# Tableflow (local emulation): which Kafka topics are materialised as Apache Iceberg tables.
+#
+# Confluent Tableflow turns a Kafka topic and its schema into an Iceberg table and keeps it current, with
+# no pipeline to build. Locally a Flink job per topic does the same: Kafka -> Iceberg REST catalog -> S3.
+# A snapshot is committed on every successful Flink checkpoint (15 s, see flink-config.yaml).
+#
+#   mode  append   every Kafka message is a new row (history)
+#         upsert   one row per key, rewritten in place (Iceberg format v2 with equality deletes)
+catalog: ice            # Flink catalog name
+database: retail        # Iceberg namespace
+topics:
+  orders:
+    mode: append
+  shipment_events:
+    mode: append        # every shipment event, so the whole lifecycle can be analysed later
+  sla_breach_alerts:
+    mode: append
+  fulfilment_kpis:
+    mode: upsert

@@ -12,7 +12,7 @@ jobmanager:
     failover-strategy: region
 taskmanager:
   bind-host: 0.0.0.0
-  numberOfTaskSlots: 4
+  numberOfTaskSlots: 8
   memory:
     process:
       size: 1536m
