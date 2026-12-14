@@ -26,3 +26,12 @@ AGENTS.md
 
 # local SQLite files
 data/
+
+# terraform (state holds secrets)
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.tfvars
+!terraform.tfvars.example
+.terraform.lock.hcl.bak
