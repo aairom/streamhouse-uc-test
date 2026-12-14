@@ -166,7 +166,11 @@ def catalog_properties(settings: Settings) -> dict[str, str]:
 
 def open_catalog(settings: Settings) -> Any:
     from pyiceberg.catalog import load_catalog
-    return load_catalog("streamhouse", **catalog_properties(settings))
+    try:
+        return load_catalog("streamhouse", **catalog_properties(settings))
+    except Exception as exc:  # noqa: BLE001 - requests/pyiceberg raise many types when the catalog is down
+        raise StreamhouseError(f"Iceberg REST catalog not reachable at {settings.iceberg_catalog_url}: "
+                               f"{exc.__class__.__name__}") from exc
 
 
 def load_table(catalog: Any, settings: Settings, table_id: str) -> Any:

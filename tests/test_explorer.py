@@ -143,3 +143,33 @@ def test_main_reports_usage_errors(monkeypatch, argv):
     monkeypatch.setattr(explorer, "LightningClient", lambda s: FakeClient())
     monkeypatch.setattr(explorer, "_consumer", lambda s: FakeConsumer([]))
     assert explorer.main(argv) == 1
+
+
+class TailConsumer(FakeConsumer):
+    """FakeConsumer whose assign() honours the start offsets, like a real seek."""
+
+    def assign(self, parts):
+        super().assign(parts)
+        self.polled = parts[0].offset
+
+    def get_watermark_offsets(self, tp, timeout=0):
+        return 0, len(self.messages)
+
+
+class TsMsg(FakeMsg):
+    def timestamp(self):
+        return (1, self._offset * 10)
+
+
+def test_tail_topic_returns_newest_messages_in_order():
+    msgs = [TsMsg(json.dumps({"order_id": f"O{i}"}).encode(), 0, i) for i in range(8)]
+    out = explorer.tail_topic(TailConsumer(msgs), "order_state", count=3)
+    assert [m["order_id"] for m in out] == ["O5", "O6", "O7"] and out[-1]["_offset"] == 7
+
+
+def test_tail_topic_skips_tombstones_and_bad_json_and_handles_empty():
+    msgs = [TsMsg(b"nope", 0, 0), TsMsg(None, 0, 1), TsMsg(json.dumps({"order_id": "O"}).encode(), 0, 2)]
+    assert [m["order_id"] for m in explorer.tail_topic(TailConsumer(msgs), "order_state", 5)] == ["O"]
+    assert explorer.tail_topic(TailConsumer([]), "order_state") == []
+    with pytest.raises(StreamhouseError, match="does not exist"):
+        explorer.tail_topic(TailConsumer([], exists=False), "order_state")

@@ -139,6 +139,45 @@ def scan_topic(consumer: Any, topic: str, table: LightningTable, key_values: dic
     return matches, scanned
 
 
+def tail_topic(consumer: Any, topic: str, count: int = 10, max_wait_polls: int = 5) -> list[dict[str, Any]]:
+    """The newest `count` messages of a topic (across partitions, newest last), with partition and offset."""
+    from confluent_kafka import TopicPartition
+    meta = consumer.list_topics(topic, timeout=10).topics.get(topic)
+    if meta is None or meta.error is not None:
+        raise StreamhouseError(f"topic {topic} does not exist; run: python -m streamhouse_retail.create_topics")
+    parts, ends = [], {}
+    for pid in meta.partitions:
+        low, high = consumer.get_watermark_offsets(TopicPartition(topic, pid), timeout=10)
+        if high > low:
+            parts.append(TopicPartition(topic, pid, max(low, high - count)))
+            ends[pid] = high
+    if not parts:
+        return []
+    consumer.assign(parts)
+    found: list[tuple[int, dict[str, Any]]] = []
+    idle = 0
+    try:
+        while idle < max_wait_polls and any(
+                consumer.position([TopicPartition(topic, p)])[0].offset < end for p, end in ends.items()):
+            msg = consumer.poll(1.0)
+            if msg is None:
+                idle += 1
+                continue
+            idle = 0
+            if msg.error() or msg.value() is None:
+                continue
+            try:
+                value = json.loads(msg.value())
+            except ValueError:
+                continue
+            value["_partition"], value["_offset"] = msg.partition(), msg.offset()
+            found.append((msg.timestamp()[1] if hasattr(msg, "timestamp") else msg.offset(), value))
+    finally:
+        consumer.unassign()
+    found.sort(key=lambda item: item[0])
+    return [value for _, value in found[-count:]]
+
+
 def _consumer(settings: Settings) -> Any:
     from confluent_kafka import Consumer
     return Consumer({"bootstrap.servers": settings.kafka_bootstrap, "broker.address.family": "v4",

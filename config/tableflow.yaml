@@ -5,7 +5,8 @@
 # A snapshot is committed on every successful Flink checkpoint (15 s, see flink-config.yaml).
 #
 #   mode  append   every Kafka message is a new row (history)
-#         upsert   one row per key, rewritten in place (Iceberg format v2 with equality deletes)
+#         upsert   one row per key, rewritten in place (Iceberg v2 equality deletes). Spark, Trino and Flink read
+#                  it; PyIceberg cannot yet, so the demo keeps keyed topics in append mode and dedupes on read.
 catalog: ice            # Flink catalog name
 database: retail        # Iceberg namespace
 topics:
@@ -16,4 +17,4 @@ topics:
   sla_breach_alerts:
     mode: append
   fulfilment_kpis:
-    mode: upsert
+    mode: append        # a version history; readers keep the newest row per kpi_key (see analytics.py)
