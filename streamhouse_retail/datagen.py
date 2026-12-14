@@ -369,10 +369,14 @@ class KafkaPublisher:
         else:
             self.delivered += 1
 
+    def _encode(self, event: Event) -> bytes:
+        """Serialise the value of an event; the cloud profile overrides this with Avro."""
+        return json.dumps(event.value, separators=(",", ":")).encode()
+
     def send(self, event: Event) -> None:
         if len(self.errors) > self.max_errors:
             raise ProducerError(f"too many delivery failures ({len(self.errors)}); last: {self.errors[-1]}")
-        payload = json.dumps(event.value, separators=(",", ":")).encode()
+        payload = self._encode(event)
         for attempt in range(50):
             try:
                 self._producer.produce(event.topic, key=event.key.encode(), value=payload,
@@ -483,7 +487,11 @@ def main(argv: list[str] | None = None) -> int:
             if args.reset and not settings.is_cloud:
                 from streamhouse_retail.create_topics import ensure_topics
                 ensure_topics(settings, recreate=True)
-            publisher = KafkaPublisher(settings.kafka_bootstrap, settings.kafka_security)
+            if settings.is_cloud:
+                from streamhouse_retail.avro_publisher import AvroKafkaPublisher
+                publisher = AvroKafkaPublisher.from_settings(settings)
+            else:
+                publisher = KafkaPublisher(settings.kafka_bootstrap, settings.kafka_security)
         sim = build_simulator(ref, args.seed, args.history, args.rate, not args.no_storyline)
         try:
             counts = Counter()
