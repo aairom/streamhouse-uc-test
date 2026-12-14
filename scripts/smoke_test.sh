@@ -32,8 +32,7 @@ flink_jobs_running() {
 lightning_has_rows() {
   curl -fsS "$LIGHTNING_URL/health" | "$PY" -c '
 import json, sys
-tables = json.load(sys.stdin)["tables"]
-rows = {t["table"] if "table" in t else t.get("name"): t.get("rows", t.get("row_count", 0)) for t in tables} if isinstance(tables, list) else tables
+rows = {t["table_name"]: t["rows"] for t in json.load(sys.stdin)["tables"]}
 print(rows)
 assert rows.get("order_state", 0) > 0, "order_state has no rows"'
 }

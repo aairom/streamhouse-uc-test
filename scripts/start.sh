@@ -71,7 +71,8 @@ launch() {
   if [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
     echo "  $name already running (pid $(cat "$pidfile"))"; return 0
   fi
-  nohup "$@" >"$RUN_DIR/$name.log" 2>&1 &
+  # own session (setsid), so the process outlives this script and the terminal that started it
+  nohup "$PY" -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' "$@" >"$RUN_DIR/$name.log" 2>&1 &
   echo $! >"$pidfile"
   sleep 1
   kill -0 "$(cat "$pidfile")" 2>/dev/null || {

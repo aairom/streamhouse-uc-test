@@ -91,7 +91,7 @@ Each sub-task is independently implementable and reviewable. Do them in order. U
   - Skills in `.bob/skills/`.
   - Avoid port 5000 (macOS AirDrop). Planned ports: Streamlit 8501, Lightning API 8090, Flink UI 8081, SQL Gateway 8083, Kafka external 19092, MinIO 9000/9001, Iceberg REST 8181.
   - Platform is macOS arm64 with Podman; check that the images have arm64 variants.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done` (see Docs/Architecture.md for the final design)
 
 ### 2. Domain model, database schema and seed data
 - **Intent.** Define the reference data and the shared event schemas once, so every component agrees.
@@ -103,7 +103,7 @@ Each sub-task is independently implementable and reviewable. Do them in order. U
   4. Define Pydantic models for `orders`, `inventory_levels` and `shipment_events` (serialized as JSON; no schema registry locally, so keep the Flink DDL aligned).
   5. Document the topic contract in `Docs/Architecture.md` (the table above).
 - **Relevant Context.** Upstream `docs/flight-disruptions/data-model.md` for the contract style (key column naming, `as_of`).
-- **Status.** `[ ] pending`
+- **Status.** `[x] done` (see Docs/Architecture.md for the final design)
 
 ### 3. Infrastructure: compose stack and Flink image
 - **Intent.** One-command local infra for the real open-source components.
@@ -119,7 +119,7 @@ Each sub-task is independently implementable and reviewable. Do them in order. U
   - Iceberg Flink docs (https://iceberg.apache.org/docs/latest/flink/).
   - The Iceberg REST catalog image choice needs verification during implementation.
   - Skill `container-images` provides `lint_containerfile.sh`.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done` (see Docs/Architecture.md for the final design)
 
 ### 4. Data generator
 - **Intent.** Reproducible, realistic synthetic traffic with a scripted storyline, as upstream does with RA417.
@@ -131,7 +131,7 @@ Each sub-task is independently implementable and reviewable. Do them in order. U
   4. Implement `--history N`: backfill N days of finished orders and shipments (for Iceberg analytics) with timestamps in the past.
   5. Write a unit test for determinism (same seed gives same output) and for schema conformance.
 - **Relevant Context.** Upstream `scripts/airport_datagen.py` for the CLI conventions only; do not copy code.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done` (see Docs/Architecture.md for the final design)
 
 ### 5. Flink SQL jobs and gateway submitter
 - **Intent.** Real-time processing logic expressed in Flink SQL, submitted programmatically.
@@ -148,7 +148,7 @@ Each sub-task is independently implementable and reviewable. Do them in order. U
   3. Implement a submit/status/cancel CLI that reads the SQL files, templates the connection settings from config and skips statements whose jobs are already running.
   4. Keep the Confluent Cloud variants of these statements in `terraform/` or `flink/sql/cloud/` (sub-task 9). Note the differences instead of forcing one dialect.
 - **Relevant Context.** Upstream `workshop.md` Lab 2 and Lab 4 for the materialized-table and changelog patterns. Some functions are Confluent Cloud specific, so expect per-profile SQL.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done` (see Docs/Architecture.md for the final design)
 
 ### 6. Lightning service (local emulation)
 - **Intent.** Show a Lightning Table: low-latency, query-able current state of any enabled topic.
@@ -161,7 +161,7 @@ Each sub-task is independently implementable and reviewable. Do them in order. U
   5. Add an `enable`/`status` CLI for the topic list (echoing the "Enable Lightning Table" step in the upstream lab).
   6. Add a SQLite vs Postgres test matrix.
 - **Relevant Context.** Upstream `workshop.md` Lab 3. The serving store is the database requirement for "production-grade" use through the `postgres` profile.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done` (see Docs/Architecture.md for the final design)
 
 ### 7. Tableflow service (local emulation) and Iceberg analytics
 - **Intent.** Show topics becoming ACID Iceberg tables with no hand-written pipelines, and answer the historical business questions.
@@ -173,7 +173,7 @@ Each sub-task is independently implementable and reviewable. Do them in order. U
   4. Include a small demonstration of Iceberg features: schema evolution (add a column) and time travel (query an earlier snapshot).
   5. Add tests for DDL generation. Document eventual-consistency behaviour (commits happen at checkpoint intervals).
 - **Relevant Context.** Upstream `data-model.md` (Athena queries over Tableflow tables) as the model for the history questions.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done` (see Docs/Architecture.md for the final design)
 
 ### 8. Streamlit dashboard
 - **Intent.** A single local UI that shows live state (Lightning) and history (Iceberg).
@@ -185,7 +185,7 @@ Each sub-task is independently implementable and reviewable. Do them in order. U
   4. Show component health (Kafka, Flink jobs, Lightning lag, last Iceberg commit).
   5. Handle service-down states with clear messages instead of tracebacks.
 - **Relevant Context.** The UI must run locally with no cloud dependency (`ui.md`). Streamlit is the preferred option.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done` (see Docs/Architecture.md for the final design)
 
 ### 9. Confluent Cloud profile (optional)
 - **Intent.** Show the real managed Lightning Tables and Tableflow, with the same generator and dashboard.
@@ -197,7 +197,7 @@ Each sub-task is independently implementable and reviewable. Do them in order. U
   4. Add the profile switch in `config.py`. In cloud mode the generator authenticates with SASL and the dashboard calls the Lightning REST endpoint.
   5. Document cost, clean-up (`terraform destroy`) and the "untested without an account" caveat.
 - **Relevant Context.** Upstream `terraform/` folder (not yet reviewed in detail; read `terraform/airline-demo` and `terraform/tableflow` first). The upstream `existing_env.py` and `deploy.py` are references for cloud-side flows.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done` (see Docs/Architecture.md for the final design)
 
 ### 10. Tests, documentation and compliance
 - **Intent.** Meet the project rules and prove the whole pipeline works end to end.
@@ -209,7 +209,7 @@ Each sub-task is independently implementable and reviewable. Do them in order. U
   4. Finish `scripts/cleanup.sh` and `cleanup-images.sh`.
   5. Run the skills `test-gate`, `secure-config` (secret scan), `container-images` linter, `git-hygiene --check` and `project-audit`. Fix all findings.
 - **Relevant Context.** `.bob/skills/test-gate/scripts/run_tests.sh` must exit 0 before completion.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done` (see Docs/Architecture.md for the final design)
 
 ---
 
