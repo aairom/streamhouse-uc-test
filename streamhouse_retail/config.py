@@ -38,6 +38,7 @@ class Settings:
     kafka_bootstrap: str
     kafka_security: dict[str, str]
     schema_registry_url: str
+    schema_registry_auth: str
     database_url: str
     flink_gateway_url: str
     flink_rest_url: str
@@ -67,6 +68,13 @@ class Settings:
         return self.profile == "cloud"
 
 
+def _sr_auth() -> str:
+    """'key:secret' for Schema Registry basic auth, or '' when no key is configured."""
+    key = os.environ.get("SCHEMA_REGISTRY_API_KEY", "")
+    secret = os.environ.get("SCHEMA_REGISTRY_API_SECRET", "")
+    return f"{key}:{secret}" if key else ""
+
+
 def load_settings(env_file: Path | None = None) -> Settings:
     """Load settings from the process environment, reading .env first when present."""
     load_dotenv(env_file or PROJECT_ROOT / ".env", override=False)
@@ -93,6 +101,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         kafka_bootstrap=bootstrap,
         kafka_security=security,
         schema_registry_url=os.environ.get("SCHEMA_REGISTRY_URL", ""),
+        schema_registry_auth=_sr_auth(),
         database_url=os.environ.get("DATABASE_URL", f"sqlite:///{PROJECT_ROOT / 'data' / 'streamhouse.db'}"),
         flink_gateway_url=os.environ.get("FLINK_GATEWAY_URL", "http://localhost:8083"),
         flink_rest_url=os.environ.get("FLINK_REST_URL", "http://localhost:8081"),

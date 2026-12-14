@@ -37,3 +37,13 @@ def test_bad_port(monkeypatch, tmp_path):
     monkeypatch.setenv("LIGHTNING_PORT", "abc")
     with pytest.raises(ConfigError):
         load_settings(tmp_path / "x.env")
+
+
+def test_schema_registry_auth_is_key_colon_secret(monkeypatch, tmp_path):
+    from streamhouse_retail.config import load_settings
+
+    monkeypatch.setenv("SCHEMA_REGISTRY_API_KEY", "key")
+    monkeypatch.setenv("SCHEMA_REGISTRY_API_SECRET", "sec")  # nosecret
+    assert load_settings(tmp_path / "none.env").schema_registry_auth == "key:sec"
+    monkeypatch.setenv("SCHEMA_REGISTRY_API_KEY", "")
+    assert load_settings(tmp_path / "none.env").schema_registry_auth == ""
